@@ -136,7 +136,8 @@ jobs:
           head -n 1 "$KEY" | grep -q "BEGIN PRIVATE KEY" || { echo "Key file is not a valid .p8 (check secret)"; exit 1; }
           BODY_ONLY=$(grep -v '^-----' "$KEY" | tr -d '\n')
           echo "Secret length: ${#APP_STORE_CONNECT_API_KEY} chars"
-          echo "Key body length: ${#BODY_ONLY} (Apple .p8 should be 184)"
+          echo "Key body length: ${#BODY_ONLY} (Apple .p8 should be 200)"
+          echo "Invalid characters in key: $(printf '%s' "$BODY_ONLY" | tr -d 'A-Za-z0-9+/=' | wc -c | tr -d ' ') (should be 0)"
           echo "Key body starts with: ${BODY_ONLY:0:4} (should be MIGT)"
           openssl pkey -in "$KEY" -noout || { echo "Key content is corrupted: re-copy the full .p8 text into the secret"; exit 1; }
           echo "API key parses correctly"
