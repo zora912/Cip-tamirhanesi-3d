@@ -6,7 +6,7 @@ on:
 jobs:
   build-testflight:
     name: Build & Push to TestFlight
-    runs-on: macos-15-intel
+    runs-on: macos-latest
 
     env:
       APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
