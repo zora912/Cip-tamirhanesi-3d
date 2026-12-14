@@ -1,0 +1,16 @@
+{
+  "name": "cip-tamirhanesi-3d",
+  "version": "1.0.0",
+  "description": "Çip Tamirhanesi 3D - Cep Telefonu Tamir Atölyesi Oyunu",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Static web assets ready in www/'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

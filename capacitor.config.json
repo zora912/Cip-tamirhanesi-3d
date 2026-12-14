@@ -1,0 +1,11 @@
+{
+  "appId": "com.zora.ciptamirhanesi",
+  "appName": "Çip Tamirhanesi 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "always",
+    "scrollEnabled": false,
+    "backgroundColor": "#0d1916"
+  }
+}
