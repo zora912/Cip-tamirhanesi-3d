@@ -11,6 +11,7 @@ jobs:
 
     env:
       TEAM_ID: 8T83M9VPUS
+      BUNDLE_ID: com.zora.ciptamirhanesi
       APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
@@ -143,6 +144,47 @@ jobs:
           echo "Key body starts with: ${BODY_ONLY:0:4} (should be MIGT)"
           openssl pkey -in "$KEY" -noout || { echo "Key content is corrupted: re-copy the full .p8 text into the secret"; exit 1; }
           echo "API key parses correctly"
+
+      - name: Test API key against App Store Connect
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import os, time, json, jwt, urllib.request, urllib.error
+          kid = os.environ["APP_STORE_CONNECT_KEY_ID"]
+          iss = os.environ["APP_STORE_CONNECT_ISSUER_ID"]
+          bundle = os.environ["BUNDLE_ID"]
+          key = open(os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{kid}.p8")).read()
+          now = int(time.time())
+          token = jwt.encode(
+              {"iss": iss, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"},
+              key, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+
+          def call(path):
+              req = urllib.request.Request(
+                  "https://api.appstoreconnect.apple.com" + path,
+                  headers={"Authorization": "Bearer " + token})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      return r.status, r.read().decode()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode()
+
+          status, body = call("/v1/apps?limit=200&fields[apps]=bundleId")
+          print("Apps request HTTP status:", status)
+          if status == 200:
+              ids = [a["attributes"]["bundleId"] for a in json.loads(body)["data"]]
+              print("Apps visible to this key:", len(ids))
+              if bundle in ids:
+                  print("OK: app", bundle, "found in App Store Connect")
+              else:
+                  print("PROBLEM: app", bundle, "NOT found. Visible bundle IDs:", ids)
+                  raise SystemExit(1)
+          else:
+              print("PROBLEM: Apple rejected the key.")
+              print(body)
+              raise SystemExit(1)
+          PY
 
       - name: Archive (unsigned)
         run: |
