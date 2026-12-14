@@ -1,0 +1,141 @@
+name: Build and Upload to TestFlight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-testflight:
+    name: Build & Push to TestFlight
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+
+    env:
+      TEAM_ID: 8T83M9VPUS
+      APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify Web Assets
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
+            cp index.html www/index.html
+          fi
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Add iOS platform & sync
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Fix Pods signing (single post_install)
+        run: |
+          cd ios/App
+          python3 - <<'PY'
+          p = "Podfile"
+          s = open(p).read()
+          snippet = (
+              "  installer.pods_project.targets.each do |target|\n"
+              "    target.build_configurations.each do |config|\n"
+              "      config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'\n"
+              "      config.build_settings['CODE_SIGNING_REQUIRED'] = 'NO'\n"
+              "      config.build_settings['EXPANDED_CODE_SIGN_IDENTITY'] = ''\n"
+              "    end\n"
+              "  end\n"
+          )
+          if "CODE_SIGNING_ALLOWED" not in s:
+              hook = "post_install do |installer|\n"
+              if hook in s:
+                  s = s.replace(hook, hook + snippet, 1)
+              else:
+                  s += "\npost_install do |installer|\n" + snippet + "end\n"
+              open(p, "w").write(s)
+          PY
+          pod install
+
+      - name: Disable export compliance prompt
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
+
+      - name: Setup App Store Connect API Key
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$APP_STORE_CONNECT_API_KEY" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8
+
+      - name: Create ExportOptions.plist
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Validate API key secrets
+        run: |
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          [ -n "$APP_STORE_CONNECT_KEY_ID" ] || { echo "KEY_ID secret is empty"; exit 1; }
+          [ -n "$APP_STORE_CONNECT_ISSUER_ID" ] || { echo "ISSUER_ID secret is empty"; exit 1; }
+          [ -s "$KEY" ] || { echo "Key file is empty (check base64 secret)"; exit 1; }
+          head -n 1 "$KEY" | grep -q "BEGIN PRIVATE KEY" || { echo "Key file is not a valid .p8 (check base64 secret)"; exit 1; }
+          echo "API key looks valid"
+
+      - name: Archive (unsigned)
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/App.xcarchive" \
+            DEVELOPMENT_TEAM=$TEAM_ID \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+
+      - name: Export & Upload to TestFlight
+        run: |
+          cd ios/App
+          xcodebuild -exportArchive \
+            -archivePath "$PWD/build/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$PWD/build/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
