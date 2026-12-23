@@ -1,0 +1,3345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1815">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Çip Tamirhanesi">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<title>Çip Tamirhanesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1815;
+  --bg2:#102420;
+  --card:#16312b;
+  --card2:#1e4038;
+  --card3:#244d43;
+  --ink:#f0f6f3;
+  --mut:#94b3a9;
+  --acc:#f4c942;
+  --acc2:#ffd966;
+  --ok:#4cd98a;
+  --bad:#ef6254;
+  --warn:#f59e0b;
+  --info:#38bdf8;
+  --line:#285247;
+  --mat:#145646;
+  --mat-line:rgba(255,255,255,.11);
+  --wood:#613b22;
+  --wood-dark:#3d2414;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input,textarea{user-select:text;-webkit-user-select:text}
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#060e0c;
+  color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  overscroll-behavior:none;
+}
+#app{
+  position:relative;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  background:radial-gradient(ellipse at 50% 0%,#1d463c 0%,var(--bg) 58%);
+  overflow:hidden;
+}
+
+/* Header HUD */
+header{
+  flex:0 0 auto;
+  padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 12px) 6px calc(var(--safe-l) + 12px);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(180deg,rgba(8,20,17,.96),rgba(8,20,17,.72));
+  border-bottom:1px solid rgba(255,255,255,.06);
+  z-index:3;
+}
+.hud-left{flex:1;min-width:0}
+.money{
+  font-size:21px;
+  font-weight:900;
+  color:var(--acc);
+  letter-spacing:-.02em;
+  line-height:1.1;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.sub{font-size:11.5px;color:var(--mut);line-height:1.25}
+.repl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;font-weight:600}
+.stars{color:var(--acc);letter-spacing:1px}
+.hud-mid{width:118px;flex:0 0 118px}
+.lvl-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.bar{height:7px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#8ff5ba);border-radius:99px;transition:width .3s ease;width:0}
+.icon-btn{
+  flex:0 0 auto;
+  width:36px;height:36px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;
+  cursor:pointer;
+  transition:transform .12s,background .15s;
+}
+.icon-btn:active{transform:scale(.92)}
+
+/* Nav Tabs */
+.tabs{
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  padding:8px calc(var(--safe-r) + 10px) 8px calc(var(--safe-l) + 10px);
+  background:rgba(8,20,17,.58);
+  z-index:3;
+}
+.tabs button{
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:9px 4px;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:11px;
+  background:var(--card);
+  color:var(--mut);
+  font:700 12.5px/1 'Inter',sans-serif;
+  cursor:pointer;
+  transition:all .15s ease;
+  white-space:nowrap;
+  position:relative;
+}
+.tabs button.on{
+  background:linear-gradient(180deg,var(--acc2),var(--acc));
+  color:#19160a;
+  border-color:transparent;
+  box-shadow:0 4px 12px rgba(244,201,66,.28);
+}
+.tabs button .badge{
+  position:absolute;
+  top:-5px;right:-3px;
+  min-width:16px;height:16px;
+  padding:0 4px;
+  border-radius:99px;
+  background:var(--bad);
+  color:#fff;
+  font-size:10px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--bg);
+}
+
+/* Main Tab Views */
+main{
+  flex:1 1 auto;
+  min-height:0;
+  position:relative;
+  overflow:hidden;
+}
+.pane{
+  position:absolute;
+  inset:0;
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+}
+.pane.on{display:flex}
+.scroll-pane{
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:6px max(calc(var(--safe-r) + 12px), calc((100% - 620px)/2)) calc(var(--safe-b) + 20px) max(calc(var(--safe-l) + 12px), calc((100% - 620px)/2));
+  -webkit-overflow-scrolling:touch;
+}
+.scroll-pane::-webkit-scrollbar{width:4px}
+.scroll-pane::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+
+/* Cards & Controls */
+.card{
+  background:linear-gradient(180deg,rgba(24,53,46,.95),rgba(19,43,37,.95));
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{
+  border:0;border-radius:10px;padding:9px 14px;
+  background:linear-gradient(180deg,var(--acc2),var(--acc));
+  color:#19160a;
+  font:800 13px 'Inter',sans-serif;
+  cursor:pointer;
+  transition:transform .12s,opacity .15s;
+  white-space:nowrap;
+}
+.btn:active:not(:disabled){transform:scale(.95)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.g{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:linear-gradient(180deg,#6ce8a1,var(--ok));color:#082114}
+.btn.bad{background:linear-gradient(180deg,#f57e72,var(--bad));color:#fff}
+.tag{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10.5px;font-weight:700;
+  padding:2px 7px;border-radius:99px;
+  background:var(--card2);color:var(--mut);
+  border:1px solid rgba(255,255,255,.06);
+}
+.tag.acc{background:rgba(244,201,66,.16);color:var(--acc);border-color:rgba(244,201,66,.35)}
+.tag.ok{background:rgba(76,217,138,.16);color:var(--ok);border-color:rgba(76,217,138,.3)}
+.tag.bad{background:rgba(239,98,84,.16);color:var(--bad);border-color:rgba(239,98,84,.3)}
+h3{margin:12px 0 7px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;justify-content:space-between}
+.empty{text-align:center;color:var(--mut);padding:28px 14px;font-size:13px;line-height:1.5}
+
+/* ====== MASA (Live Repair Shop Scene) ====== */
+#p1{display:none;flex-direction:column}
+#p1.on{display:flex}
+
+.queue-strip{
+  flex:0 0 auto;
+  display:flex;
+  gap:6px;
+  padding:2px calc(var(--safe-r) + 10px) 6px calc(var(--safe-l) + 10px);
+  overflow-x:auto;
+  scrollbar-width:none;
+  min-height:66px;
+  align-items:stretch;
+}
+.queue-strip::-webkit-scrollbar{display:none}
+.qcard{
+  flex:1 0 112px;
+  max-width:168px;
+  background:rgba(14,34,29,.92);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:6px 8px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  cursor:pointer;
+  transition:transform .14s,border-color .15s,background .15s;
+  position:relative;
+  overflow:hidden;
+}
+.qcard:active{transform:scale(.96)}
+.qcard.ready:hover,.qcard.ready{border-color:rgba(76,217,138,.45)}
+.qcard.locked{opacity:.72;border-color:rgba(239,98,84,.38)}
+.qcard .qt{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--ink)}
+.qcard .qf{font-size:10px;color:var(--acc);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0}
+.qcard .qp{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:var(--ok)}
+.qcard .qbar{height:4px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:4px}
+.qcard .qbar>i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .25s linear,background .3s}
+
+/* Shop Scene Wrapper fills remaining viewport */
+.shop-stage{
+  flex:1 1 auto;
+  min-height:0;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:linear-gradient(180deg,#122923 0%,#0f221d 100%);
+}
+/* Wall backdrop */
+.shop-wall{
+  flex:0 0 44%;
+  min-height:150px;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 50% 25%,rgba(244,201,66,.08),transparent 65%),
+    linear-gradient(180deg,#14302a 0%,#0e221e 88%,#0a1916 100%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  overflow:hidden;
+  padding:8px 12px 0;
+}
+.shop-sign{
+  background:#0a1412;
+  border:2px solid var(--acc);
+  color:var(--acc);
+  font-size:11.5px;
+  font-weight:900;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  padding:4px 14px;
+  border-radius:99px;
+  box-shadow:0 0 18px rgba(244,201,66,.28),inset 0 0 8px rgba(244,201,66,.12);
+  margin-bottom:6px;
+  max-width:85%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  z-index:2;
+}
+.wall-monitor{
+  position:relative;
+  width:min(82%,340px);
+  flex:1 1 auto;
+  max-height:112px;
+  background:linear-gradient(180deg,#08131a,#0b1b24);
+  border:2.5px solid #2b4c4a;
+  border-radius:12px;
+  box-shadow:inset 0 0 24px rgba(56,189,248,.08),0 6px 16px rgba(0,0,0,.35);
+  overflow:hidden;
+  margin-bottom:4px;
+}
+.wall-monitor svg{width:100%;height:100%;display:block}
+.wall-decors{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.wd{position:absolute;font-size:24px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));z-index:2}
+
+/* Customers standing behind counter */
+.cust-row{
+  position:relative;
+  width:100%;
+  display:flex;
+  justify-content:space-evenly;
+  align-items:flex-end;
+  padding:0 12px;
+  height:68px;
+  flex:0 0 68px;
+  z-index:2;
+}
+.avatar-slot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  cursor:pointer;
+  transition:transform .16s;
+  animation:bob 3s ease-in-out infinite;
+}
+.avatar-slot:nth-child(2){animation-delay:-1s}
+.avatar-slot:nth-child(3){animation-delay:-2s}
+.avatar-slot:active{transform:scale(.93)}
+.avatar-slot svg{width:62px;height:66px;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* Wooden Counter Divider */
+.counter-edge{
+  flex:0 0 12px;
+  background:linear-gradient(180deg,#8c5a37 0%,#663d21 55%,#3e2311 100%);
+  box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);
+  position:relative;
+  z-index:3;
+}
+
+/* Perspective Green ESD Mat fills all remaining bottom height */
+.mat-area{
+  flex:1 1 auto;
+  min-height:0;
+  position:relative;
+  background:
+    linear-gradient(180deg,#4c2f1b 0%,#2d1b10 100%);
+  padding:8px 10px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.esd-mat{
+  position:relative;
+  width:100%;
+  height:100%;
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(255,232,163,.16),transparent 52%),
+    linear-gradient(90deg,var(--mat-line) 1px,transparent 1px) 0 0 / 33.333% 100%,
+    linear-gradient(180deg,var(--mat-line) 1px,transparent 1px) 0 0 / 100% 25%,
+    radial-gradient(ellipse at 50% 35%,#1e8269 0%,var(--mat) 66%,#0c3b30 100%);
+  border:2.5px solid #3ec09e;
+  border-radius:14px;
+  box-shadow:inset 0 0 32px rgba(0,0,0,.32),0 8px 20px rgba(0,0,0,.45);
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  gap:8px;
+  padding:10px 10px 38px;
+}
+.esd-mat::before{
+  content:'ESD SAFE · 10⁶–10⁹ Ω';
+  position:absolute;
+  top:7px;right:10px;
+  font-size:8.5px;font-weight:800;letter-spacing:.08em;
+  color:rgba(255,255,255,.28);
+  pointer-events:none;
+}
+.mat-phone{
+  flex:0 1 92px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  position:relative;
+  transition:transform .16s ease;
+  padding:4px;
+}
+.mat-phone:active{transform:scale(.94)}
+.mat-phone:hover{transform:translateY(-4px)}
+.mat-phone .mp-body{
+  width:68px;height:122px;
+  border-radius:14px;
+  background:linear-gradient(160deg,#283947,#0d151d 70%,#1b3a4a);
+  border:2.5px solid #f4c942;
+  box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 0 12px rgba(255,255,255,.08);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.mat-phone.locked .mp-body{border-color:#ef6254;opacity:.75}
+.mat-phone .mp-body::before{
+  content:'';position:absolute;top:5px;width:22px;height:4px;border-radius:4px;background:#05090c;
+}
+.mat-phone .mp-lbl{
+  margin-top:6px;
+  font-size:10px;font-weight:900;letter-spacing:.08em;
+  color:var(--acc);
+  background:rgba(10,25,21,.75);
+  padding:2px 8px;border-radius:99px;
+  border:1px solid rgba(244,201,66,.28);
+}
+.mat-phone.locked .mp-lbl{color:#ffb3ab;border-color:rgba(239,98,84,.4)}
+.mat-phone .mp-pulse{
+  position:absolute;inset:-2px;border-radius:16px;
+  border:2px solid var(--acc);opacity:0;
+  animation:mpulse 2.2s ease-out infinite;
+  pointer-events:none;
+}
+.mat-phone.locked .mp-pulse{display:none}
+@keyframes mpulse{0%{transform:scale(.95);opacity:.65}100%{transform:scale(1.16);opacity:0}}
+
+.mat-hint{
+  position:absolute;
+  left:50%;
+  bottom:9px;
+  transform:translateX(-50%);
+  background:rgba(7,16,14,.86);
+  border:1px solid rgba(244,201,66,.3);
+  color:var(--acc);
+  font-size:11.5px;font-weight:700;
+  padding:5px 14px;
+  border-radius:99px;
+  white-space:nowrap;
+  pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.45);
+}
+.mat-deco-tool{
+  position:absolute;
+  left:10px;bottom:8px;
+  width:28px;height:28px;
+  opacity:.82;
+  pointer-events:none;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));
+}
+
+/* ====== REPAIR WORKBENCH FULLSCREEN ====== */
+#job{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 20%,#1b453a 0%,#081512 75%);
+  display:none;
+  flex-direction:column;
+  z-index:20;
+  padding:calc(var(--safe-t) + 10px) calc(var(--safe-r) + 12px) calc(var(--safe-b) + 64px) calc(var(--safe-l) + 12px);
+  overflow:hidden;
+}
+#job.show{display:flex}
+.job-top{
+  flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:6px;
+}
+.job-title{min-width:0}
+.job-title b{font-size:16px;font-weight:900;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-title .sub{font-size:11px;color:var(--mut)}
+.job-stats{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:6px;
+  margin-bottom:6px;
+}
+.stat-pill{
+  flex:1;
+  background:rgba(12,30,26,.85);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:5px 8px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:700;
+}
+.stat-pill span{color:var(--mut)}
+.stat-pill b{color:var(--acc)}
+
+/* Stepper dots */
+.stepper{
+  flex:0 0 auto;
+  display:flex;gap:5px;
+  margin-bottom:6px;
+}
+.stepper i{
+  flex:1;height:5px;border-radius:99px;
+  background:rgba(255,255,255,.12);
+  transition:background .25s;
+}
+.stepper i.done{background:var(--ok)}
+.stepper i.cur{background:var(--acc);box-shadow:0 0 8px rgba(244,201,66,.5)}
+
+.job-prompt{
+  flex:0 0 auto;
+  background:rgba(244,201,66,.12);
+  border:1px solid rgba(244,201,66,.35);
+  border-radius:11px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:700;
+  color:#ffe9a3;
+  text-align:center;
+  margin-bottom:8px;
+  line-height:1.3;
+}
+
+/* Workbench Stage Container */
+.stg-wrap{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(180deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 50% 40%,#19624f 0%,#0f3b30 78%,#0b2b23 100%);
+  border:2px solid #2b8a72;
+  border-radius:16px;
+  box-shadow:inset 0 0 36px rgba(0,0,0,.42);
+  overflow:hidden;
+  margin-bottom:8px;
+}
+#stg{
+  position:relative;
+  width:320px;
+  height:360px;
+  transform-origin:center center;
+  touch-action:none;
+}
+#stg .el,#stg .it{position:absolute;transform:translate(-50%,-50%)}
+#stg .el{pointer-events:none}
+#stg .it{pointer-events:none;display:flex;align-items:center;justify-content:center}
+#stg.on .it{pointer-events:auto}
+#stg:not(.on)::after{
+  content:'👇 Önce altta parlayan aleti seç';
+  position:absolute;left:0;right:0;bottom:8px;
+  text-align:center;color:var(--acc);font-weight:800;font-size:13px;
+  pointer-events:none;
+  text-shadow:0 2px 8px rgba(0,0,0,.9);
+  background:rgba(7,18,15,.82);
+  padding:5px 10px;border-radius:99px;
+  margin:0 16px;
+  border:1px solid rgba(244,201,66,.4);
+}
+
+/* Realistic Phone Chassis on Stage */
+.ph-chassis{
+  position:absolute;
+  left:82px;top:14px;
+  width:156px;height:256px;
+  border-radius:28px;
+  background:linear-gradient(160deg,#253642 0%,#0c151c 58%,#182f3c 100%);
+  border:4.5px solid #9bb0b8;
+  box-shadow:
+    -3px 4px 0 #5b6d75,
+    3px 4px 0 #5b6d75,
+    0 18px 34px rgba(0,0,0,.62),
+    inset 0 0 0 1.5px rgba(255,255,255,.18),
+    inset 0 0 22px rgba(56,189,248,.12);
+  overflow:hidden;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+}
+.ph-chassis::before{
+  content:'';position:absolute;top:8px;left:50%;width:46px;height:10px;margin-left:-23px;
+  border-radius:6px;background:#05080a;z-index:4;
+  box-shadow:inset 0 0 2px rgba(255,255,255,.22);
+}
+.ph-chassis::after{
+  content:'';position:absolute;inset:-40%;
+  background:linear-gradient(120deg,transparent 38%,rgba(255,255,255,.13) 48%,transparent 58%);
+  animation:glareSweep 4.8s ease-in-out infinite;
+  pointer-events:none;z-index:3;
+}
+.ph-chassis.pcb{
+  background:radial-gradient(circle at 30% 25%,#1b7345 0%,#0a3a22 72%,#062314 100%);
+  border-color:#c9a653;
+}
+.ph-chassis.pcb::before,.ph-chassis.pcb::after{display:none}
+.ph-chassis svg{width:100%;height:100%;display:block;pointer-events:none}
+.ph-btn-r,.ph-btn-l1,.ph-btn-l2{
+  position:absolute;width:4px;border-radius:3px;background:linear-gradient(180deg,#cbd5e1,#64748b);
+  pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.45);
+}
+.ph-btn-r{left:239px;top:76px;height:38px}
+.ph-btn-l1{left:77px;top:64px;height:24px}
+.ph-btn-l2{left:77px;top:94px;height:24px}
+@keyframes glareSweep{0%,100%{transform:translateX(-45%) translateY(-20%)}50%{transform:translateX(45%) translateY(20%)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes flicker{0%,100%{opacity:.95}48%{opacity:.92}50%{opacity:.4}52%{opacity:.96}77%{opacity:.65}80%{opacity:.98}}
+@keyframes pulseWarn{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+@keyframes bootPop{0%{transform:scale(.88);opacity:0}100%{transform:scale(1);opacity:1}}
+.boot-overlay{
+  position:absolute;inset:0;z-index:25;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,#103b2c,#071612 80%);
+  border-radius:22px;
+  animation:bootPop .28s ease-out both;
+}
+.boot-ring{
+  width:64px;height:64px;border-radius:50%;
+  border:4px solid rgba(76,217,138,.25);
+  border-top-color:var(--ok);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;color:var(--ok);font-weight:900;
+  box-shadow:0 0 24px rgba(76,217,138,.45);
+  margin-bottom:8px;
+}
+
+/* Screw element with circular SVG ring */
+.scr-wrap{
+  width:56px;height:56px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:grab;
+  touch-action:none;
+}
+.scr-wrap:active{cursor:grabbing}
+.scr-head{
+  width:34px;height:34px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f5f8f9 0%,#a7b6bc 48%,#526168 100%);
+  border:2px solid #2b383d;
+  box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 2px #fff;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  will-change:transform;
+}
+.scr-head::before,.scr-head::after{
+  content:'';position:absolute;background:#242e33;border-radius:2px;
+}
+.scr-head::before{width:18px;height:4px}
+.scr-head::after{width:4px;height:18px}
+.scr-ring{position:absolute;inset:0;width:56px;height:56px;pointer-events:none;transform:rotate(-90deg)}
+.scr-wrap.out{
+  opacity:0;
+  transform:translate(-50%,-110%) scale(.25)!important;
+  transition:transform .38s ease,opacity .35s ease;
+  pointer-events:none!important;
+}
+.scr-tray{
+  position:absolute;
+  left:10px;top:24px;
+  width:56px;min-height:92px;
+  background:rgba(15,25,28,.82);
+  border:1.5px solid #536e73;
+  border-radius:12px;
+  padding:5px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  pointer-events:none;
+}
+.scr-tray b{font-size:8px;color:var(--mut);letter-spacing:.05em}
+.scr-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:2px}
+.scr-dot{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eef3f4,#7d8e94);border:1px solid #222;animation:popin .25s ease}
+@keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* Animated floating screwdriver visual */
+.drv-cursor{
+  position:absolute;
+  width:18px;height:106px;
+  pointer-events:none;
+  z-index:12;
+  transform-origin:50% 0%;
+  opacity:0;
+  transition:opacity .15s;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));
+}
+.drv-cursor.show{opacity:1}
+
+/* Solder Iron, Wire, Pads */
+.pad{
+  width:62px;height:62px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#3e4c52,#222b2f);
+  border:3px solid var(--line);
+  font-size:20px;font-weight:800;color:#fff;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);
+  transition:border-color .15s;
+}
+.pad.done{
+  background:radial-gradient(circle at 35% 30%,#fff,#b7c5cb 55%,#71828a)!important;
+  border-color:var(--ok)!important;
+  box-shadow:0 0 12px rgba(76,217,138,.4)!important;
+}
+.iron-tool{
+  width:22px;height:112px;
+  transform:translate(-50%,-100%) rotate(22deg);
+  transform-origin:50% 100%;
+  cursor:grab;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));
+}
+.wire-tool{
+  width:46px;height:46px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#e3edf0,#8b9ba3);
+  border:3px solid #485860;
+  box-shadow:0 5px 12px rgba(0,0,0,.45);
+  font-size:22px;
+  cursor:grab;
+}
+.usb-plug{
+  width:30px;height:46px;
+  background:linear-gradient(90deg,#c9d4d9,#f0f5f7,#9aa7ad);
+  border:2px solid #2b383d;
+  border-radius:4px 4px 10px 10px;
+  cursor:grab;
+  box-shadow:0 6px 12px rgba(0,0,0,.5);
+}
+.usb-plug::before{
+  content:'';position:absolute;top:-10px;left:5px;width:16px;height:10px;
+  background:linear-gradient(90deg,#7c8c94,#dce5e8,#7c8c94);
+  border:1.5px solid #2b383d;border-radius:2px 2px 0 0;
+}
+.part-card{
+  min-width:86px;
+  padding:8px 6px;
+  background:rgba(16,38,33,.96);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  color:var(--ink);
+  text-align:center;
+  cursor:pointer;
+  transition:transform .12s,border-color .15s;
+}
+.part-card.pref{border-color:var(--acc);box-shadow:0 0 12px rgba(244,201,66,.22)}
+.part-card:active{transform:scale(.94)}
+.slot2{width:92px;height:92px;border:3px dashed var(--acc);border-radius:16px;background:rgba(244,201,66,.06)}
+.slot2 b,.pti b{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--acc)}
+.pt{width:78px;height:78px;cursor:grab}
+.pti{
+  position:relative;width:78px;height:78px;border-radius:14px;
+  background:linear-gradient(155deg,#354852,#1f2d34);
+  border:2px solid #9ab2bd;
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;
+  transition:transform .14s ease;
+  box-shadow:0 8px 16px rgba(0,0,0,.48);
+}
+.tank{
+  width:210px;height:102px;
+  border:4px solid #7dd3fc;
+  border-radius:12px 12px 24px 24px;
+  background:linear-gradient(180deg,rgba(125,211,252,.08) 0 24%,rgba(14,165,233,.48) 24% 100%);
+  box-shadow:inset 0 0 20px rgba(56,189,248,.35),0 8px 20px rgba(0,0,0,.4);
+}
+.lap{
+  width:276px;
+  background:linear-gradient(180deg,#081512,#0c1f19);
+  border:2.5px solid #3c7a69;
+  border-radius:14px;
+  padding:12px;
+  color:#86efac;
+  font:600 12px/1.35 monospace;
+  text-align:center;
+  box-shadow:0 12px 28px rgba(0,0,0,.55);
+}
+.meter{
+  position:absolute;left:40px;width:240px;top:312px;
+  height:11px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.15);
+}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#9bf6c4);border-radius:99px;transition:width .1s linear}
+.dust-dot{
+  position:absolute;border-radius:50%;
+  pointer-events:none;
+  transition:opacity .18s,transform .18s;
+}
+.term-box{
+  width:286px;
+  background:linear-gradient(180deg,#06110f,#0a1b17);
+  border:2px solid #2f7d69;
+  border-radius:14px;
+  padding:10px;
+  box-shadow:0 12px 28px rgba(0,0,0,.62),inset 0 0 18px rgba(76,217,138,.08);
+  font-family:monospace;
+}
+.term-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;color:#7dd3fc;font-weight:700;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  padding-bottom:5px;margin-bottom:6px;
+}
+.term-log{
+  background:rgba(0,0,0,.38);
+  border:1px solid rgba(76,217,138,.25);
+  border-radius:8px;
+  padding:6px 8px;
+  font-size:10.5px;
+  line-height:1.4;
+  color:#86efac;
+  margin-bottom:8px;
+  text-align:left;
+}
+.term-code{
+  font-size:17px;font-weight:900;letter-spacing:.22em;
+  color:var(--acc);text-align:center;
+  background:rgba(244,201,66,.12);
+  border:1px dashed rgba(244,201,66,.45);
+  border-radius:8px;padding:4px 6px;margin-top:4px;
+}
+.pin-disp{
+  height:36px;
+  background:#040b09;
+  border:1.5px solid #3c7a69;
+  border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:900;letter-spacing:.28em;color:#fff;
+  margin-bottom:8px;
+}
+.keypad{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
+}
+.kp-btn{
+  height:36px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.12);
+  background:#15312b;color:#eef7f3;
+  font:800 15px 'Inter',sans-serif;
+  cursor:pointer;transition:transform .08s,background .12s;
+}
+.kp-btn:active{transform:scale(.92);background:#235147}
+.kp-btn.ok{background:linear-gradient(180deg,#6ce8a1,var(--ok));color:#082114;border-color:transparent}
+.kp-btn.clr{background:#3a2420;color:#fca5a5;border-color:rgba(239,98,84,.3)}
+.chip{
+  width:42px;height:42px;border-radius:8px;
+  background:#151d21;border:2px solid #6b7d85;
+  color:#cbd5e1;font-size:11px;font-weight:800;
+  cursor:pointer;
+  box-shadow:0 3px 8px rgba(0,0,0,.5);
+}
+
+/* Toolbelt inside repair view */
+.tools{
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:5px;
+}
+.tb{
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:11px;
+  color:var(--ink);
+  font:700 10px/1.15 'Inter',sans-serif;
+  padding:6px 2px;
+  cursor:pointer;
+  transition:all .15s;
+  position:relative;
+}
+.tb span{display:block;font-size:21px;margin-bottom:2px}
+.tb.on{
+  border-color:var(--acc);
+  background:var(--card3);
+  box-shadow:0 0 12px rgba(244,201,66,.28);
+}
+.tb.hint{
+  border-color:var(--acc);
+  animation:tbPulse 1.15s ease-in-out infinite;
+}
+@keyframes tbPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(244,201,66,.55)}
+  50%{box-shadow:0 0 0 6px rgba(244,201,66,0)}
+}
+.sh{animation:sh .28s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wob{animation:wob .16s infinite}
+@keyframes wob{50%{transform:translate(-50%,-50%) translateY(4px) rotate(1.5deg)}}
+.sp{animation:sp .85s forwards;pointer-events:none}
+@keyframes sp{to{transform:translate(-50%,-150%) scale(1.2);opacity:0}}
+.bnc{animation:bnc .3s}
+@keyframes bnc{50%{filter:brightness(1.6);transform:scale(1.12)}}
+
+/* Isometric Shop Scene (Dükkân tab) */
+.scene{perspective:1000px;height:250px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin-bottom:8px;background:radial-gradient(ellipse at 50% 55%,rgba(244,201,66,.08),transparent 70%);border-radius:14px;border:1px solid var(--line)}
+.room{position:relative;width:190px;height:190px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(45deg) translateY(28px)}
+.fl{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 24px),var(--fl);box-shadow:0 0 0 6px rgba(0,0,0,.4)}
+.w1,.w2{position:absolute;left:0;top:0;width:190px;height:95px;transform-origin:0 0;background:linear-gradient(var(--wl),rgba(0,0,0,.35)),var(--wl)}
+.w1{transform:rotateX(90deg)}.w2{transform:rotateZ(90deg) rotateX(90deg);filter:brightness(.8)}
+.it3{position:absolute;font-size:34px;line-height:1;margin:-38px 0 0 -19px;transform-origin:50% 100%;transform:rotateZ(-45deg) rotateX(-58deg);filter:drop-shadow(0 6px 3px rgba(0,0,0,.45));pointer-events:none}
+.sgn{position:absolute;left:50%;top:22px;transform:translateX(-50%) scaleX(-1);max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#111;color:#f0c93a;font:800 13px 'Inter',sans-serif;padding:5px 10px;border-radius:6px;border:2px solid #f0c93a;box-shadow:0 0 12px #f0c93a88}
+.sw{display:flex;gap:8px;margin:8px 0 10px}
+.sw button{width:38px;height:38px;border-radius:10px;border:3px solid transparent;cursor:pointer}
+.sw button.on{border-color:var(--acc);transform:scale(1.06)}
+
+/* ====== START / CLOSED SHOP SCREEN ====== */
+#startScreen{
+  position:fixed;inset:0;z-index:60;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 18px,rgba(255,255,255,.02) 18px 20px),
+    radial-gradient(ellipse at 50% 25%,#1b473c 0%,#081613 72%);
+  padding:calc(var(--safe-t) + 20px) 20px calc(var(--safe-b) + 20px);
+  transition:opacity .42s ease,transform .42s ease;
+}
+#startScreen.hide{opacity:0;transform:translateY(-24px);pointer-events:none}
+.shutter-card{
+  width:100%;max-width:360px;
+  background:linear-gradient(180deg,rgba(18,43,37,.96),rgba(10,24,20,.98));
+  border:2px solid var(--acc);
+  border-radius:22px;
+  padding:26px 22px 22px;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 36px rgba(244,201,66,.16);
+}
+.shutter-sign{
+  display:inline-block;
+  padding:5px 14px;border-radius:99px;
+  background:rgba(239,98,84,.18);border:1.5px solid var(--bad);
+  color:#ffb3ab;font-size:11px;font-weight:900;letter-spacing:.12em;
+  margin-bottom:12px;
+}
+.shutter-title{
+  font-size:28px;font-weight:900;color:var(--acc);letter-spacing:-.02em;margin:0 0 6px;
+}
+.shutter-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin:16px 0 20px;
+}
+.shutter-stat{
+  background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:12px;padding:8px 4px;
+}
+.shutter-stat b{display:block;font-size:14px;color:var(--ink)}
+.shutter-stat span{font-size:10px;color:var(--mut);font-weight:700}
+.open-shop-btn{
+  width:100%;padding:15px 18px;border:0;border-radius:14px;
+  background:linear-gradient(180deg,var(--acc2),var(--acc));
+  color:#19160a;font:900 16px 'Inter',sans-serif;letter-spacing:.04em;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(244,201,66,.35);
+  transition:transform .14s;
+}
+.open-shop-btn:active{transform:scale(.96)}
+
+/* Cover lid layer for realistic pry-off transition */
+.ph-lid{
+  position:absolute;
+  left:82px;top:14px;
+  width:156px;height:256px;
+  border-radius:28px;
+  overflow:hidden;
+  border:3px solid rgba(180,205,214,.85);
+  box-shadow:0 10px 24px rgba(0,0,0,.55);
+  background:#0f1d26;
+  z-index:2;
+  transition:transform .18s ease-out,opacity .35s ease;
+  pointer-events:none;
+}
+.ph-lid svg{width:100%;height:100%;display:block}
+.ph-lid.off{
+  transform:translate(165px,-32px) rotate(18deg)!important;
+  opacity:0!important;
+}
+
+/* ====== ÇİPPAZAR (Smartphone Classifieds Sub-Tab) ====== */
+.subtabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;
+}
+.subtabs button{
+  padding:8px 6px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--mut);
+  font:700 11.5px 'Inter',sans-serif;cursor:pointer;position:relative;
+}
+.subtabs button.on{
+  background:var(--card3);color:var(--acc);border-color:var(--acc);
+}
+.phone-frame{
+  max-width:390px;margin:0 auto;
+  background:#081210;
+  border:3px solid #35544b;
+  border-radius:26px;
+  padding:10px 10px 14px;
+  box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.pf-notch{
+  width:84px;height:14px;border-radius:99px;background:#020504;margin:0 auto 8px;
+}
+.pf-appbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px 10px;border-radius:12px;
+  background:linear-gradient(90deg,#f59e0b,#eab308);
+  color:#19160a;font-weight:900;font-size:13px;margin-bottom:10px;
+}
+.ad-card{
+  background:#112621;border:1px solid var(--line);border-radius:14px;
+  padding:10px;margin-bottom:10px;
+}
+.ad-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ad-cmt{
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:8px;margin-top:6px;
+}
+.ad-cmt-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:3px}
+.ad-cmt-msg{font-size:12px;color:#e6f2ed;line-height:1.35;margin-bottom:6px}
+.ad-actions{display:flex;gap:5px;flex-wrap:wrap}
+.ad-actions button{flex:1;padding:6px 8px;font-size:11px}
+
+/* Modals (Summary, Guide, Confirm) */
+.modal-bg{
+  position:fixed;inset:0;
+  background:rgba(4,12,10,.82);
+  backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+  z-index:40;
+}
+.modal-bg.show{display:flex}
+.modal-box{
+  width:100%;max-width:380px;max-height:85vh;overflow-y:auto;
+  background:linear-gradient(180deg,#18362f,#102520);
+  border:1.5px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.65);
+  animation:popin .22s ease;
+}
+.modal-box h2{margin:0 0 10px;font-size:19px;font-weight:900;color:var(--acc)}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.kv:last-of-type{border-bottom:0}
+
+/* ====== BOTTOM BANNER AD SLOT (AdMob Safe Area) ====== */
+#adBar{
+  flex:0 0 calc(54px + var(--safe-b));
+  width:100%;
+  background:linear-gradient(180deg,#081311,#050c0a);
+  border-top:1px solid rgba(255,255,255,.08);
+  padding:4px 10px calc(var(--safe-b) + 2px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10;
+}
+.ad-placeholder{
+  width:100%;
+  max-width:340px;
+  height:44px;
+  border-radius:10px;
+  border:1px dashed rgba(148,179,169,.28);
+  background:rgba(255,255,255,.03);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:rgba(148,179,169,.65);
+}
+#adBar.native-live .ad-placeholder{opacity:0;pointer-events:none}
+
+/* Toasts & Floating Pops */
+#toast{
+  position:fixed;left:50%;top:calc(var(--safe-t) + 116px);
+  transform:translateX(-50%) translateY(-10px);
+  background:rgba(12,28,24,.96);
+  color:var(--ink);
+  border:1.5px solid var(--acc);
+  padding:9px 16px;
+  border-radius:99px;
+  font-size:12.5px;font-weight:700;
+  opacity:0;pointer-events:none;
+  transition:all .2s ease;
+  z-index:50;
+  max-width:90%;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+#toast.s{opacity:1;transform:translateX(-50%) translateY(0)}
+.pop{position:fixed;left:50%;top:28%;transform:translateX(-50%);font:900 32px 'Inter',sans-serif;z-index:45;pointer-events:none;animation:up 1.2s forwards;text-shadow:0 4px 14px rgba(0,0,0,.85)}
+@keyframes up{to{top:16%;opacity:0}}
+.pop2{position:fixed;font-size:24px;z-index:45;pointer-events:none;animation:p2 .85s forwards}
+@keyframes p2{to{transform:translateY(-78px) rotate(35deg);opacity:0}}
+
+@media (max-height:680px){
+  .shop-wall{min-height:118px}
+  .cust-row{height:58px;flex:0 0 58px}
+  .avatar-slot svg{width:54px;height:56px}
+  .mat-phone .mp-body{width:60px;height:106px}
+}
+</style>
+</head>
+<body>
+<div id="startScreen">
+  <div class="shutter-card">
+    <div class="shutter-sign">DÜKKÂN KAPALI</div>
+    <h1 class="shutter-title" id="ssTitle">Çip Tamirhanesi</h1>
+    <p class="sub" style="font-size:13px;margin:0">Müşteriler kapının önünde bekliyor. Kepengi kaldırıp işbaşı yap!</p>
+    <div class="shutter-stats">
+      <div class="shutter-stat"><b id="ssMoney">250 ₺</b><span>Kasa</span></div>
+      <div class="shutter-stat"><b id="ssLvl">Sv 1</b><span>Seviye</span></div>
+      <div class="shutter-stat"><b id="ssDone">0</b><span>Tamir</span></div>
+    </div>
+    <button class="open-shop-btn" id="openShopBtn">🚪 DÜKKÂNI AÇ</button>
+  </div>
+</div>
+<div id="app">
+  <header>
+    <div class="hud-left">
+      <div class="money"><span id="money">250 ₺</span></div>
+      <div class="sub repl" id="repl">Çip Tamirhanesi · ★☆☆☆☆ · 0 iş</div>
+    </div>
+    <div class="hud-mid">
+      <div class="lvl-row"><span id="lvl">Seviye 1</span><span id="xpnum">0/70</span></div>
+      <div class="bar"><i id="xpb"></i></div>
+    </div>
+    <button class="icon-btn" id="guideBtn" title="Rehber" aria-label="Rehber">?</button>
+    <button class="icon-btn" id="mu" title="Ses" aria-label="Ses">🔊</button>
+  </header>
+
+  <nav class="tabs" aria-label="Ana menü">
+    <button id="t1" class="on"><span>🛠️</span>Masa</button>
+    <button id="t2"><span>📱</span>2. El<span class="badge" id="b2" style="display:none">0</span></button>
+    <button id="t3"><span>🛒</span>Mağaza</button>
+    <button id="t4"><span>🏪</span>Dükkân</button>
+  </nav>
+
+  <main>
+    <!-- P1: MASA -->
+    <section id="p1" class="pane on">
+      <div class="queue-strip" id="queue"></div>
+      <div class="shop-stage">
+        <div class="shop-wall" id="shopWall">
+          <div class="wall-decors" id="wallDecors"></div>
+          <div class="shop-sign" id="wallSign">ÇİP TAMİRHANESİ</div>
+          <div class="wall-monitor">
+            <svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="oscBg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#07131a"/>
+                  <stop offset="100%" stop-color="#0b1f29"/>
+                </linearGradient>
+              </defs>
+              <rect width="320" height="110" fill="url(#oscBg)"/>
+              <g stroke="rgba(56,189,248,0.12)" stroke-width="1">
+                <line x1="0" y1="27" x2="320" y2="27"/>
+                <line x1="0" y1="55" x2="320" y2="55"/>
+                <line x1="0" y1="83" x2="320" y2="83"/>
+                <line x1="64" y1="0" x2="64" y2="110"/>
+                <line x1="128" y1="0" x2="128" y2="110"/>
+                <line x1="192" y1="0" x2="192" y2="110"/>
+                <line x1="256" y1="0" x2="256" y2="110"/>
+              </g>
+              <path id="wavePath" d="M0 55 Q40 20 80 55 T160 55 T240 55 T320 55" fill="none" stroke="#38bdf8" stroke-width="2.2" opacity="0.85"/>
+              <path d="M0 78 L90 78 L104 60 L118 88 L132 78 L220 78 L234 52 L248 92 L262 78 L320 78" fill="none" stroke="#4cd98a" stroke-width="1.6" opacity="0.55"/>
+              <text x="10" y="16" fill="#7dd3fc" font-size="9" font-family="monospace" font-weight="700">DIAG v2.4 · 3.8V / 1.2A</text>
+              <text x="260" y="16" fill="#4cd98a" font-size="9" font-family="monospace" font-weight="700" id="monStatus">HAZIR</text>
+              <!-- Bench props silhouette -->
+              <rect x="18" y="80" width="26" height="30" rx="3" fill="#2b3a36" opacity="0.7"/>
+              <rect x="272" y="70" width="32" height="40" rx="4" fill="#2b3a36" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="cust-row" id="custRow"></div>
+        </div>
+        <div class="counter-edge"></div>
+        <div class="mat-area">
+          <div class="esd-mat" id="matPhones">
+            <svg class="mat-deco-tool" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M48 8l8 8-28 28-8-8z" fill="#4cd98a" stroke="#103828" stroke-width="2"/>
+              <path d="M22 40l6 6-14 10-4-4z" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+            </svg>
+            <div class="mat-hint" id="matHint">Müşteriye veya masadaki telefona dokun</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P2: 2. EL AL/SAT -->
+    <section id="p2" class="pane scroll-pane"></section>
+
+    <!-- P3: MAĞAZA -->
+    <section id="p3" class="pane scroll-pane"></section>
+
+    <!-- P4: DÜKKÂN -->
+    <section id="p4" class="pane scroll-pane"></section>
+  </main>
+  <footer id="adBar" aria-label="Reklam alanı">
+    <div class="ad-placeholder">REKLAM ALANI · 320×50 BANNER</div>
+  </footer>
+</div>
+
+<!-- FULLSCREEN REPAIR WORKBENCH -->
+<div id="job" aria-modal="true" role="dialog">
+  <div class="job-top">
+    <div class="job-title">
+      <b id="jt">Telefon Tamiri</b>
+      <div class="sub" id="jd">Arıza detayı</div>
+    </div>
+    <button class="btn g" id="jx">Vazgeç</button>
+  </div>
+  <div class="job-stats">
+    <div class="stat-pill"><span>Adım</span><b id="jStepNum">1/4</b></div>
+    <div class="stat-pill"><span>Kalite</span><b id="jQual">%100</b></div>
+    <div class="stat-pill"><span>Tahmini</span><b id="jPay">0 ₺</b></div>
+  </div>
+  <div class="stepper" id="stepper"></div>
+  <div class="job-prompt" id="js">Alet seç</div>
+  <div class="stg-wrap" id="stgWrap">
+    <div id="stg"></div>
+  </div>
+  <div class="tools" id="tools"></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="resModal">
+  <div class="modal-box" id="resBox"></div>
+</div>
+<div class="modal-bg" id="guideModal">
+  <div class="modal-box" id="guideBox"></div>
+</div>
+<div class="modal-bg" id="cfmModal">
+  <div class="modal-box">
+    <h2>Oyunu sıfırla</h2>
+    <p class="sub" style="font-size:13px;margin:0 0 14px">Tüm para, seviye, dükkân ve ekipman ilerlemen silinecek. Emin misin?</p>
+    <div class="row">
+      <button class="btn g" id="cfmNo" style="flex:1">İptal</button>
+      <button class="btn bad" id="cfmYes" style="flex:1">Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
+const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+const REP = [
+  {id:'screen',  n:'Kırık ekran', lv:1, pr:115, co:25, tool:'drv', d:'Panel çatlamış. Eski ekran sökülür, yenisi takılır.'},
+  {id:'batt',    n:'Şişmiş batarya', lv:1, pr:95, co:20, tool:'drv', d:'Batarya şişmiş. Dikkatli sök, yenisini bağla.'},
+  {id:'speaker', n:'Hoparlör cızırtısı', lv:1, pr:105, co:18, tool:'drv', d:'Ses boğuk ve cızırtılı. Hoparlör temizlenip değişecek.'},
+  {id:'glass',   n:'Arka cam çatlağı', lv:1, pr:125, co:28, tool:'drv', d:'Arka cam parçalanmış. Ayrılıp yeni cam takılacak.'},
+  {id:'soft',    n:'Yazılım hatası', lv:1, pr:90, co:0,  tool:'pc',  d:'Cihaz recovery modunda kaldı. Kurtarma kodu ile yazılım yaz.'},
+  {id:'mic',     n:'Mikrofon arızası', lv:2, pr:130, co:22, tool:'drv', d:'Karşı tarafa ses gitmiyor. Alt mikrofon modülü değişecek.'},
+  {id:'vib',     n:'Titreşim motoru', lv:2, pr:115, co:20, tool:'drv', d:'Telefon titremiyor. Haptic motor sökülüp yenisi takılacak.'},
+  {id:'port',    n:'Şarj soketi', lv:2, pr:150, co:30, tool:'mic', d:'Soket temassız. Arızayı bul, sök ve lehimle.'},
+  {id:'water',   n:'Sıvı teması', lv:3, pr:225, co:45, tool:'us',  d:'Cihaz suya düşmüş. Ultrasonik banyo ve kurutma.'},
+  {id:'cam',     n:'Kamera modülü', lv:4, pr:285, co:70, tool:'mic', d:'Kamera bulanık. Modül değişecek, bağlantı hassas.'},
+  {id:'board',   n:'Ana kart arızası', lv:6, pr:580, co:120, tool:'sol', d:'Kısa devre var. Arızalı çipi bul ve yeniden lehimle.'}
+];
+
+const TOOLS = {
+  drv:{n:'Tornavida seti', ic:'🪛', b:150, i:'Ekran ve batarya işleri'},
+  pc: {n:'Yazılım bilgisayarı', ic:'💻', b:250, i:'Yazılım ve kurtarma'},
+  mic:{n:'Mikroskop', ic:'🔬', b:400, i:'Soket ve kamera işleri'},
+  us: {n:'Ultrasonik banyo', ic:'🫧', b:600, i:'Sıvı teması onarımı'},
+  sol:{n:'Lehim istasyonu', ic:'🔥', b:1200, i:'Ana kart çip onarımı'}
+};
+
+const TL = {
+  scr:['🪛','Tornavida'],
+  pick:['💳','Açma kartı'],
+  tw:['🤏','Cımbız'],
+  cab:['🔌','Kablo'],
+  sol:['🔥','Havya'],
+  cl:['🧽','Bez'],
+  us:['🫧','Banyo'],
+  pc:['💻','Bilgisayar'],
+  mm:['🔍','Multimetre']
+};
+
+const PH = ['Nova X1','Zefir Pro','Pixa Lite','Orbit S5','Kuzey Mini','Lale 7','Bulut Max','Çınar 3','Ege Plus','Yıldız 9'];
+const NM = ['Ayşe','Mehmet','Elif','Can','Zeynep','Burak','Deniz','Selin','Okan','Merve','Emre','Kaan','Defne','Ece'];
+const AV_STYLES = [
+  {skin:'#d89a6c', hair:'#e67e22', shirt:'#1fb89b', glasses:true, curly:false},
+  {skin:'#c8885a', hair:'#5a2e22', shirt:'#9b51e0', glasses:false, curly:false},
+  {skin:'#f0c99d', hair:'#6b4226', shirt:'#f97316', glasses:false, curly:true},
+  {skin:'#e0b084', hair:'#2b2b33', shirt:'#3b82f6', glasses:false, curly:false},
+  {skin:'#b97a4f', hair:'#1f1d1d', shirt:'#e11d48', glasses:true, curly:true},
+  {skin:'#ecc298', hair:'#8d5524', shirt:'#22c55e', glasses:false, curly:false}
+];
+
+const DEC = {
+  plant:  ['🪴','Bitki',120,160,48,{pat:.06},'+%6 müşteri sabır'],
+  sofa:   ['🛋️','Bekleme koltuğu',300,35,140,{pat:.15},'+%15 müşteri sabır'],
+  tv:     ['📺','TV',500,48,95,{pat:.10},'+%10 müşteri sabır'],
+  coffee: ['☕','Kahve köşesi',350,165,150,{pay:.06},'+%6 kazanç'],
+  neon:   ['🪧','Neon tabela',400,110,45,{arr:.14},'Müşteri %14 daha sık gelir'],
+  cup:    ['🏆','Ödül rafı',800,45,48,{pay:.12},'+%12 kazanç']
+};
+const WL = ['#2f6f68','#7b4f7d','#3d5f99','#a0523d'];
+const FL = ['#7a5c3e','#56606b','#3d5547'];
+
+const DQ = [
+  ['done','Telefon tamir et',3,120],
+  ['earn','₺ kazan',450,160],
+  ['perf','Mükemmel iş yap',2,140],
+  ['orig','Orijinal parça kullan',2,150],
+  ['flip','2. El telefon sat',1,180],
+  ['r:screen','Ekran onar',2,120],
+  ['r:batt','Batarya değiştir',2,110]
+];
+
+const PADS = {
+  1:[[160,130]],
+  2:[[122,102],[198,162]],
+  3:[[118,86],[202,118],[156,184]],
+  4:[[116,74],[204,74],[116,184],[204,184]]
+};
+
+const SCR = x => ({t:'screw',tool:'scr',x});
+const PRY = x => ({t:'pry',tool:'pick',x});
+const SW = (x,i,tool,g) => ({t:'swap',tool:tool||'tw',x,i,g});
+const HD = (x,tool,n) => ({t:'hold',tool,x,n});
+const RB = (x,mode) => ({t:'rub',tool:'cl',x,mode:mode||'dust'});
+const DG = x => ({t:'diag',tool:'mm',x});
+const CD = x => ({t:'code',tool:'pc',x});
+
+const STEPS = {
+  screen: [SCR('Arka kapağın vidalarını sök'),PRY('Ekranı kenar boyunca ayır'),SW('Yeni ekranı seç ve yerleştir','📱'),SCR('Vidaları geri tak')],
+  batt:   [SCR('Arka kapağın vidalarını sök'),PRY('Kapağı kenardan aç'),SW('Yeni bataryayı seç ve tak','🔋'),SCR('Vidaları geri tak')],
+  speaker:[SCR('Arka vidaları sök'),RB('Hoparlör ızgarasındaki tozu temizle','dust'),SW('Yeni hoparlör modülünü tak','🔊'),SCR('Vidaları geri tak')],
+  glass:  [SCR('Alt vidaları sök'),PRY('Kırık arka camı dikkatle ayır'),RB('Yapışkan kalıntılarını temizle','dust'),SW('Yeni arka camı yerleştir','🪞')],
+  soft:   [SW('USB-C kablosunu telefona bağla','🔌','cab','💻'),CD('Recovery kurtarma kodunu gir'),HD('Firmware sürümünü seç ve yükle','pc',1)],
+  mic:    [SCR('Arka vidaları sök'),PRY('Alt kapağı aç'),SW('Yeni mikrofon modülünü tak','🎙️'),SCR('Vidaları geri tak')],
+  vib:    [SCR('Arka vidaları sök'),PRY('Kapağı kenardan aç'),SW('Yeni titreşim motorunu tak','📳'),SCR('Vidaları geri tak')],
+  port:   [SCR('Arka vidaları sök'),DG('Multimetreyle arızalı çipi bul'),HD('Eski soketi ısıt ve lehimle','sol',1),SW('Yeni soketi yerleştir','🔩'),HD('Soket ayaklarını lehimle','sol',3)],
+  water:  [SCR('Arka vidaları sök'),DG('Korozyonlu çipi tespit et'),HD('Kartı ultrasonik banyoya bırak','us',1),RB('Kartı bezle iyice kurula','water'),SCR('Vidaları geri tak')],
+  cam:    [SCR('Arka vidaları sök'),PRY('Kapağı kenardan aç'),SW('Yeni kamera modülünü tak','📷'),SCR('Vidaları geri tak')],
+  board:  [SCR('Arka vidaları sök'),DG('Kısa devreli çipi bul'),HD('Çipi ısıt ve sök','sol',2),SW('Yeni çipi yerleştir','🔲'),HD('Dört noktayı dikkatle lehimle','sol',4)]
+};
+
+/* State */
+let S = null;
+try { S = JSON.parse(localStorage.getItem('chip_v2') || localStorage.getItem('chip1') || 'null'); } catch(e) {}
+if (!S) {
+  S = {m:250, xp:0, lv:1, rep:42, tl:{drv:1,pc:0,mic:0,us:0,sol:0}, shop:0, as:0, done:0, id:0, mu:1, dc:{}, wl:0, fl:0, br:1, nm:'Çip Tamirhanesi', inv:[]};
+}
+if (S.mu === undefined) S.mu = 1;
+S.dc = S.dc || {};
+S.wl = S.wl || 0;
+S.fl = S.fl || 0;
+S.br = S.br || 1;
+S.nm = S.nm || 'Çip Tamirhanesi';
+S.inv = S.inv || [];
+S.listings = S.listings || [];
+
+let Q = [];
+let MARKET = [];
+let streak = 0;
+let shopOpen = false;
+let subTab2 = 'inv';
+let tBid = 0;
+const BUYERS = ['Ahmet Y.','Zeynep K.','Emre D.','Mert T.','Selin B.','Caner A.','Burak S.','Elif N.','Kaan M.','Ece R.'];
+let job = null;
+let tool = null;
+let mis = 0;
+let si = 0;
+let stp = [];
+let spd = 1;
+let stepTok = 0;
+let tArr = 0;
+let tAs = 0;
+let tk = 0;
+let activeTab = 't1';
+let wavePhase = 0;
+let lastAnim = null;
+
+const save = () => { try { localStorage.setItem('chip_v2', JSON.stringify(S)); } catch(e) {} };
+const bn = k => Object.keys(S.dc).reduce((a,i) => a + ((DEC[i] && DEC[i][5][k]) || 0), 0);
+const sm = () => (1 + S.shop * .06) * (1 + bn('pay'));
+const need = lv => lv * 70;
+const brc = () => Math.round(1500 * Math.pow(3, S.br - 1));
+const inc = () => (S.br - 1) * (1.2 + S.lv * .15 + S.rep / 80);
+const cost = (b,l) => Math.round(b * Math.pow(1.9, l));
+
+function toast(t) {
+  const e = $('toast');
+  e.textContent = t;
+  e.classList.add('s');
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => e.classList.remove('s'), 2000);
+}
+
+/* Web Audio Synth */
+let AC, mg, mt, bt = 0;
+function ac() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      mg = AC.createGain();
+      mg.gain.value = 0.45;
+      mg.connect(AC.destination);
+    } catch(e) {}
+  }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tn(f, t, d, ty, v) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = ty; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(mg);
+  o.start(t); o.stop(t + d + 0.04);
+}
+function sfx(k, n) {
+  if (!S.mu || !ac()) return;
+  const t = AC.currentTime;
+  if (k === 'tick') tn(520 + (n || 0) * 110, t, 0.065, 'square', 0.045);
+  else if (k === 'screw') tn(360 + (n || 0) * 45, t, 0.055, 'triangle', 0.075);
+  else if (k === 'snap') { tn(780, t, 0.06, 'sine', 0.12); tn(1180, t + 0.04, 0.08, 'triangle', 0.09); }
+  else if (k === 'ok') { tn(660, t, 0.12, 'triangle', 0.11); tn(880, t + 0.08, 0.18, 'triangle', 0.11); }
+  else if (k === 'bad') tn(140, t, 0.24, 'sawtooth', 0.09);
+  else if (k === 'cash') [880,1175,1568].forEach((f,i) => tn(f, t + i * 0.075, 0.22, 'sine', 0.11));
+  if (navigator.vibrate && k !== 'tick' && k !== 'screw') {
+    try { navigator.vibrate(k === 'bad' ? 50 : 18); } catch(e) {}
+  }
+}
+const CH = [
+  [130.81, 261.63, 329.63, 392.00, 493.88], // Cmaj7
+  [110.00, 220.00, 261.63, 329.63, 392.00], // Am7
+  [87.31,  174.61, 220.00, 261.63, 329.63], // Fmaj7
+  [98.00,  196.00, 246.94, 293.66, 392.00]  // G6
+];
+const MEL = [
+  [4,3,2,4,3,1],
+  [2,3,4,3,2,0],
+  [3,4,3,2,1,2],
+  [4,2,3,1,2,3]
+];
+function hat(t, v) {
+  if (!AC) return;
+  const buf = AC.createBuffer(1, AC.sampleRate * 0.04, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6500;
+  const g = AC.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  src.connect(f); f.connect(g); g.connect(mg); src.start(t);
+}
+function bar() {
+  if (!S.mu || !AC) return;
+  const t = AC.currentTime + 0.04, b = 0.72, idx = bt++ % 4, c = CH[idx], m = MEL[idx];
+  tn(c[0], t, b * 1.9, 'sine', 0.085);
+  tn(c[0] * 1.5, t + b * 2, b * 1.8, 'sine', 0.048);
+  [1,2,3,4].forEach((n,i) => tn(c[n], t + i * 0.03, b * 3.6, 'triangle', 0.016));
+  m.forEach((n,i) => {
+    if ((idx + i) % 3 === 1) return;
+    tn(c[n] * 2, t + i * (b * 0.66), 0.42, 'sine', 0.022);
+  });
+  tn(58, t, 0.16, 'sine', 0.07);
+  tn(58, t + b * 2, 0.14, 'sine', 0.055);
+  [0.5, 1.5, 2.5, 3.5].forEach(k => hat(t + k * b, 0.012));
+}
+function mus() {
+  if (!S.mu) return;
+  if (!mt) mt = setInterval(bar, 2880);
+  bar();
+}
+function stopMus() {
+  if (mt) { clearInterval(mt); mt = null; }
+}
+$('mu').textContent = S.mu ? '🔊' : '🔇';
+$('mu').onclick = () => {
+  S.mu = S.mu ? 0 : 1;
+  $('mu').textContent = S.mu ? '🔊' : '🔇';
+  if (S.mu && ac()) mus();
+  else stopMus();
+  save();
+};
+document.addEventListener('pointerdown', () => { if (S.mu && ac()) mus(); }, {once:true});
+
+function pop(p) {
+  const d = document.createElement('div');
+  d.className = 'pop';
+  d.textContent = (p >= 0 ? '+' : '') + fmt(p);
+  d.style.color = p >= 0 ? 'var(--ok)' : 'var(--bad)';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+}
+function spark() {
+  const r = $('stg').getBoundingClientRect();
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'pop2';
+    d.textContent = ['✨','⭐','💫'][i % 3];
+    d.style.left = (r.left + r.width * (0.25 + Math.random() * 0.5)) + 'px';
+    d.style.top = (r.top + r.height * (0.25 + Math.random() * 0.35)) + 'px';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 880);
+  }
+}
+
+/* Header & XP */
+function head() {
+  $('money').textContent = fmt(S.m);
+  $('lvl').textContent = 'Seviye ' + S.lv;
+  $('xpnum').textContent = Math.floor(S.xp) + '/' + need(S.lv);
+  $('xpb').style.width = Math.min(100, S.xp / need(S.lv) * 100) + '%';
+  const st = Math.max(1, Math.min(5, Math.round(S.rep / 20)));
+  $('repl').innerHTML = `${esc(S.nm)} · <span class="stars">${'★'.repeat(st)}${'☆'.repeat(5 - st)}</span> · ${S.done} iş`;
+  $('wallSign').textContent = S.nm.toUpperCase();
+  const invBroken = S.inv.filter(x => !x.fixed).length;
+  $('b2').style.display = invBroken ? 'flex' : 'none';
+  $('b2').textContent = invBroken;
+}
+function gain(x) {
+  S.xp += x;
+  let lvUp = '';
+  while (S.xp >= need(S.lv)) {
+    S.xp -= need(S.lv);
+    S.lv++;
+    const u = REP.filter(r => r.lv === S.lv).map(r => r.n);
+    lvUp = 'Seviye ' + S.lv + '!' + (u.length ? ' Yeni arıza: ' + u[0] : '');
+  }
+  if (lvUp) toast(lvUp);
+}
+
+/* Daily Quests */
+function dqi() {
+  const d = new Date().toDateString();
+  if (!S.dq || S.dq.d !== d) {
+    S.dq = {
+      d,
+      t: DQ.slice().sort(() => Math.random() - 0.5).slice(0, 3).map(x => ({
+        k: x[0], n: x[1],
+        g: Math.round(x[2] * (x[0] === 'earn' ? 1 + Math.floor(S.lv / 3) : 1)),
+        r: Math.round(x[3] * (1 + S.lv * 0.1)),
+        p: 0, ok: 0
+      }))
+    };
+  }
+}
+function dqp(k, v) {
+  dqi();
+  S.dq.t.forEach(t => {
+    if (t.k === k && !t.ok) {
+      t.p += v;
+      if (t.p >= t.g) {
+        t.ok = 1; S.m += t.r; gain(15);
+        toast('🎯 Görev tamam! +' + fmt(t.r));
+        sfx('cash');
+      }
+    }
+  });
+}
+
+/* SVG Builders */
+function avatarSVG(st) {
+  const glasses = st.glasses
+    ? `<rect x="19" y="27" width="10" height="7" rx="2" fill="none" stroke="#1b2626" stroke-width="2"/><rect x="31" y="27" width="10" height="7" rx="2" fill="none" stroke="#1b2626" stroke-width="2"/><line x1="29" y1="30" x2="31" y2="30" stroke="#1b2626" stroke-width="2"/>`
+    : '';
+  const hair = st.curly
+    ? `<path d="M16 25 Q16 11 30 11 Q44 11 44 25 Q40 20 35 22 Q30 19 25 22 Q20 20 16 25Z" fill="${st.hair}"/>`
+    : `<path d="M16 26 Q16 12 30 12 Q44 12 44 26 Q38 19 30 19 Q22 19 16 26Z" fill="${st.hair}"/>`;
+  return `<svg viewBox="0 0 60 66" aria-hidden="true">
+    <path d="M9 66 C10 51 20 45 30 45 C40 45 50 51 51 66 Z" fill="${st.shirt}"/>
+    <rect x="25" y="38" width="10" height="11" rx="4" fill="${st.skin}"/>
+    <ellipse cx="30" cy="29" rx="14" ry="15" fill="${st.skin}"/>
+    ${hair}
+    <circle cx="24" cy="30.5" r="2" fill="#182022"/>
+    <circle cx="36" cy="30.5" r="2" fill="#182022"/>
+    <path d="M26 36.5 Q30 39 34 36.5" fill="none" stroke="#7d4c32" stroke-width="1.6" stroke-linecap="round"/>
+    ${glasses}
+  </svg>`;
+}
+
+function partSVG(id) {
+  if (id === 'screen') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="14" y="6" width="32" height="48" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+      <rect x="22" y="10" width="16" height="3.5" rx="2" fill="#020617"/>
+      <path d="M24 54 V58 H36 V54" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+      <path d="M18 18 L40 42" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (id === 'batt') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="15" y="10" width="30" height="42" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="23" y="6" width="14" height="4" rx="1.5" fill="#f59e0b"/>
+      <text x="30" y="30" text-anchor="middle" fill="#e2e8f0" font-size="8" font-weight="800" font-family="monospace">4800</text>
+      <text x="30" y="40" text-anchor="middle" fill="#4cd98a" font-size="7" font-weight="700" font-family="monospace">mAh</text>
+    </svg>`;
+  }
+  if (id === 'speaker') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="8" y="18" width="44" height="24" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+      <circle cx="22" cy="30" r="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+      <circle cx="40" cy="30" r="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+    </svg>`;
+  }
+  if (id === 'glass') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="14" y="6" width="32" height="48" rx="6" fill="#1e3a4c" stroke="#bae6fd" stroke-width="2"/>
+      <rect x="18" y="10" width="14" height="14" rx="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+      <circle cx="22" cy="14" r="2.2" fill="#38bdf8"/>
+      <circle cx="28" cy="14" r="2.2" fill="#64748b"/>
+      <circle cx="22" cy="20" r="2.2" fill="#64748b"/>
+    </svg>`;
+  }
+  if (id === 'cam') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="12" y="12" width="36" height="36" rx="8" fill="#111827" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="23" cy="23" r="6" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="38" cy="23" r="5" fill="#020617" stroke="#64748b" stroke-width="1.5"/>
+      <circle cx="23" cy="38" r="5" fill="#020617" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M36 48 V54" stroke="#d97706" stroke-width="5"/>
+    </svg>`;
+  }
+  if (id === 'port' || id === 'mic') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="10" y="20" width="40" height="18" rx="4" fill="#15803d" stroke="#d4af37" stroke-width="1.8"/>
+      <rect x="21" y="34" width="18" height="10" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+      <circle cx="17" cy="29" r="3" fill="#f4c942"/>
+      <circle cx="43" cy="29" r="3" fill="#f4c942"/>
+    </svg>`;
+  }
+  if (id === 'vib') {
+    return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+      <rect x="10" y="18" width="40" height="24" rx="5" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="16" y="23" width="28" height="14" rx="2" fill="#1e293b"/>
+      <path d="M22 30 H38" stroke="#f4c942" stroke-width="2.5" stroke-dasharray="4 3"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 60 60" width="46" height="46" aria-hidden="true">
+    <rect x="14" y="14" width="32" height="32" rx="4" fill="#0f172a" stroke="#f4c942" stroke-width="2"/>
+    <path d="M14 22 H8 M14 30 H8 M14 38 H8 M46 22 H52 M46 30 H52 M46 38 H52 M22 14 V8 M30 14 V8 M38 14 V8 M22 46 V52 M30 46 V52 M38 46 V52" stroke="#d4af37" stroke-width="2"/>
+    <text x="30" y="33" text-anchor="middle" fill="#f4c942" font-size="8" font-family="monospace" font-weight="800">IC</text>
+  </svg>`;
+}
+
+function phoneDamageSVG(id) {
+  if (id === 'screen') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <path d="M16 14 L34 46 L22 72 L46 98 M34 46 L52 38 M22 72 L10 86" stroke="#dff6ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M34 46 L38 60" stroke="#93c5fd" stroke-width="1.2" fill="none" opacity=".8"/>
+    </svg>`;
+  }
+  if (id === 'speaker') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="18" y="34" width="28" height="36" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="32" cy="52" r="9" fill="#0f172a" stroke="#7dd3fc" stroke-width="2"/>
+      <path d="M22 80 Q32 72 42 80" stroke="#f59e0b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M26 86 Q32 80 38 86" stroke="#f59e0b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (id === 'glass') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="12" y="18" width="40" height="72" rx="8" fill="#1f3b4d" stroke="#bae6fd" stroke-width="1.5"/>
+      <path d="M32 48 L14 26 M32 48 L50 30 M32 48 L48 76 M32 48 L16 74 M32 48 L32 88" stroke="#e0f2fe" stroke-width="1.8" fill="none"/>
+      <circle cx="32" cy="48" r="4" fill="#fff" opacity=".8"/>
+    </svg>`;
+  }
+  if (id === 'mic') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="24" y="28" width="16" height="28" rx="8" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
+      <path d="M18 48 A14 14 0 0 0 46 48" fill="none" stroke="#f4c942" stroke-width="2.5"/>
+      <line x1="32" y1="62" x2="32" y2="76" stroke="#f4c942" stroke-width="2.5"/>
+      <line x1="22" y1="76" x2="42" y2="76" stroke="#f4c942" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (id === 'vib') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="20" y="34" width="24" height="40" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <path d="M12 42 L8 50 L12 58 L8 66" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M52 42 L56 50 L52 58 L56 66" stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (id === 'batt') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="17" y="30" width="30" height="50" rx="6" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+      <rect x="26" y="25" width="12" height="5" rx="2" fill="#fca5a5"/>
+      <path d="M35 42 L25 56 H32 L29 68 L39 54 H32 Z" fill="#fde047"/>
+    </svg>`;
+  }
+  if (id === 'soft') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <circle cx="32" cy="48" r="14" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="22 10"/>
+      <text x="32" y="78" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="monospace" font-weight="700">ERR_01</text>
+    </svg>`;
+  }
+  if (id === 'port') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="18" y="64" width="28" height="16" rx="4" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+      <rect x="24" y="69" width="16" height="6" rx="2" fill="#0f172a"/>
+      <path d="M32 34 V56" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="28" r="5" fill="#f59e0b"/>
+    </svg>`;
+  }
+  if (id === 'water') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <path d="M32 24 C20 44 16 54 16 64 C16 74 23 82 32 82 C41 82 48 74 48 64 C48 54 44 44 32 24 Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+      <path d="M25 60 Q28 54 32 52" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    </svg>`;
+  }
+  if (id === 'cam') {
+    return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+      <rect x="14" y="34" width="36" height="36" rx="9" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="32" cy="52" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="32" cy="52" r="4" fill="#0284c7"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 64 110" width="54" height="92" aria-hidden="true">
+    <rect x="18" y="36" width="28" height="34" rx="4" fill="#111827" stroke="#f4c942" stroke-width="2"/>
+    <path d="M18 44 H12 M18 53 H12 M18 62 H12 M46 44 H52 M46 53 H52 M46 62 H52" stroke="#f4c942" stroke-width="2"/>
+    <path d="M32 45 L27 54 H32 L30 61 L37 52 H32 Z" fill="#ef4444"/>
+  </svg>`;
+}
+
+function phoneInternalsSVG(isPcb, showCrack, faultId, stepIdx) {
+  if (isPcb) {
+    return `<svg viewBox="0 0 156 256" aria-hidden="true">
+      <defs>
+        <linearGradient id="battGr" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+      </defs>
+      <!-- Camera module housing -->
+      <rect x="14" y="16" width="52" height="52" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.5"/>
+      <circle cx="29" cy="31" r="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+      <circle cx="29" cy="31" r="3.5" fill="#0284c7"/>
+      <circle cx="51" cy="31" r="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+      <circle cx="29" cy="53" r="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+      <!-- Copper flex ribbons -->
+      <path d="M68 42 H86 V96 H120" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round" opacity=".82"/>
+      <path d="M40 70 V90 H116" fill="none" stroke="#b45309" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      <!-- Gold PCB Traces -->
+      <g stroke="#d4af37" stroke-width="1.3" opacity="0.65" fill="none">
+        <path d="M78 24 H132 V72"/>
+        <path d="M18 96 H72 V202"/>
+        <path d="M138 110 V218 H92"/>
+      </g>
+      <!-- Li-Ion Battery Pack -->
+      <rect x="18" y="96" width="76" height="114" rx="8" fill="url(#battGr)" stroke="#94a3b8" stroke-width="1.2"/>
+      <text x="56" y="148" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="Inter,sans-serif" font-weight="800">Li-ion</text>
+      <text x="56" y="160" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">4800 mAh</text>
+      <text x="56" y="172" text-anchor="middle" fill="#f59e0b" font-size="6.5" font-family="monospace">3.85V DC</text>
+      <!-- Logic Board IC Shield -->
+      <rect x="102" y="96" width="40" height="72" rx="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1"/>
+      <rect x="110" y="108" width="24" height="24" rx="3" fill="#0f172a" stroke="#f4c942" stroke-width="1.2"/>
+      <text x="122" y="123" text-anchor="middle" fill="#f4c942" font-size="6.5" font-family="monospace" font-weight="700">SoC</text>
+      ${faultId === 'board' ? `<circle cx="122" cy="120" r="14" fill="rgba(239,68,68,.28)" stroke="#ef4444" stroke-width="1.5" style="transform-origin:122px 120px;animation:pulseWarn .9s infinite"/>` : ''}
+      <!-- Bottom speaker & USB-C daughterboard -->
+      <rect x="18" y="218" width="120" height="24" rx="5" fill="#111827" stroke="#64748b" stroke-width="1"/>
+      <rect x="64" y="226" width="28" height="10" rx="3" fill="#0b0f14" stroke="#f4c942" stroke-width="1.2"/>
+      <circle cx="34" cy="230" r="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="122" cy="230" r="5" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+      <!-- Mounting screw bosses -->
+      <circle cx="14" cy="14" r="4" fill="#d4af37" opacity=".8"/>
+      <circle cx="142" cy="14" r="4" fill="#d4af37" opacity=".8"/>
+      <circle cx="14" cy="242" r="4" fill="#d4af37" opacity=".8"/>
+      <circle cx="142" cy="242" r="4" fill="#d4af37" opacity=".8"/>
+    </svg>`;
+  }
+
+  // Animated realistic phone display / back glass state
+  let overlay = '';
+  if (faultId === 'screen' && stepIdx < 2) {
+    overlay = `
+      <rect x="10" y="26" width="136" height="206" rx="16" fill="#09131d" style="animation:flicker 1.9s infinite"/>
+      <g opacity=".35">
+        <rect x="16" y="70" width="124" height="6" fill="#38bdf8"/>
+        <rect x="16" y="138" width="88" height="4" fill="#ef4444"/>
+        <rect x="34" y="164" width="104" height="5" fill="#22c55e"/>
+      </g>
+      <text x="78" y="128" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="monospace" font-weight="700">PANEL HATASI</text>`;
+  } else if (faultId === 'batt') {
+    overlay = `
+      <rect x="10" y="26" width="136" height="206" rx="16" fill="#120b0d"/>
+      <g style="transform-origin:78px 124px;animation:pulseWarn 1.3s ease-in-out infinite">
+        <rect x="52" y="88" width="52" height="78" rx="9" fill="#3f1215" stroke="#ef4444" stroke-width="3"/>
+        <rect x="67" y="80" width="22" height="8" rx="2" fill="#ef4444"/>
+        <rect x="58" y="146" width="40" height="14" rx="4" fill="#ef4444"/>
+        <path d="M84 102 L68 124 H79 L74 142 L90 120 H79 Z" fill="#fde047"/>
+      </g>
+      <text x="78" y="192" text-anchor="middle" fill="#fca5a5" font-size="11" font-family="monospace" font-weight="700">%3 · ŞİŞMİŞ</text>`;
+  } else if (faultId === 'glass') {
+    overlay = `
+      <rect x="8" y="22" width="140" height="212" rx="18" fill="#1e3442" stroke="#64748b" stroke-width="1"/>
+      <rect x="18" y="34" width="52" height="52" rx="12" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle cx="33" cy="49" r="9" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="55" cy="49" r="8" fill="#020617" stroke="#64748b" stroke-width="1.8"/>
+      <circle cx="33" cy="71" r="8" fill="#020617" stroke="#64748b" stroke-width="1.8"/>
+      <g stroke="#e0f2fe" stroke-width="1.8" fill="none" opacity=".9">
+        <path d="M96 142 L24 94 M96 142 L144 68 M96 142 L138 220 M96 142 L20 214 M96 142 L84 26"/>
+        <circle cx="96" cy="142" r="5" fill="#fff"/>
+      </g>`;
+  } else if (faultId === 'speaker') {
+    overlay = `
+      <rect x="10" y="26" width="136" height="206" rx="16" fill="#0a1924"/>
+      <circle cx="78" cy="122" r="24" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity=".8" style="transform-origin:78px 122px;animation:pulseWarn 1s infinite"/>
+      <circle cx="78" cy="122" r="38" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="8 6" opacity=".55" style="transform-origin:78px 122px;animation:spinSlow 8s linear infinite"/>
+      <text x="78" y="188" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-family="monospace" font-weight="700">SES TESTİ: CIZIRTI</text>`;
+  } else if (faultId === 'water') {
+    overlay = `
+      <rect x="10" y="26" width="136" height="206" rx="16" fill="#082032"/>
+      <path d="M78 78 C56 112 48 128 48 144 C48 162 61 174 78 174 C95 174 108 162 108 144 C108 128 100 112 78 78Z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2" style="transform-origin:78px 130px;animation:pulseWarn 1.6s infinite"/>
+      <text x="78" y="202" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="monospace" font-weight="700">SIVI ALGILANDI</text>`;
+  } else if (faultId === 'soft') {
+    overlay = `
+      <rect x="10" y="26" width="136" height="206" rx="16" fill="#07121a"/>
+      <circle cx="78" cy="116" r="22" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="36 16" style="transform-origin:78px 116px;animation:spinSlow 1.6s linear infinite"/>
+      <text x="78" y="164" text-anchor="middle" fill="#86efac" font-size="9.5" font-family="monospace" font-weight="700">RECOVERY MODE</text>`;
+  } else {
+    overlay = `
+      <rect x="10" y="26" width="136" height="206" rx="16" fill="#0c1d24"/>
+      <text x="78" y="102" text-anchor="middle" fill="#f0f6f3" font-size="26" font-family="Inter,sans-serif" font-weight="800">12:45</text>
+      <text x="78" y="122" text-anchor="middle" fill="#94b3a9" font-size="9.5" font-family="monospace">DIAGNOSTIC READY</text>
+      <rect x="44" y="182" width="68" height="22" rx="11" fill="rgba(244,201,66,.16)" stroke="#f4c942" stroke-width="1"/>
+      <text x="78" y="196" text-anchor="middle" fill="#f4c942" font-size="9" font-family="monospace" font-weight="700">SERVİS MODU</text>`;
+  }
+
+  return `<svg viewBox="0 0 156 256" aria-hidden="true">
+    ${overlay}
+    ${showCrack ? `<g stroke="#e0f2fe" stroke-width="2" fill="none" opacity="0.92" stroke-linecap="round">
+      <path d="M22 28 L66 86 L46 142 L112 198 L128 232"/>
+      <path d="M66 86 L128 70"/>
+      <path d="M46 142 L14 170"/>
+      <path d="M112 198 L72 224" opacity=".68"/>
+    </g>` : ''}
+    <!-- Home bar indicator -->
+    <rect x="54" y="241" width="48" height="4" rx="2" fill="rgba(255,255,255,.35)"/>
+  </svg>`;
+}
+
+/* Queue & Customers */
+function mkCust() {
+  const al = REP.filter(r => r.lv <= S.lv);
+  const activeIds = new Set(Q.map(q => q.r.id));
+  let pool = al.filter(r => !activeIds.has(r.id));
+  if (!pool.length) pool = al;
+  const weighted = [];
+  pool.forEach(r => {
+    const w = r.id === 'soft' ? 1 : (r.tool === 'drv' ? 3 : 2);
+    for (let i = 0; i < w; i++) weighted.push(r);
+  });
+  const r = weighted[Math.floor(Math.random() * weighted.length)];
+  const x = Math.random();
+  const tr = x < 0.2 ? '⚡Acil' : x < 0.38 ? '🪙Pazarlık' : '';
+  const mul = x < 0.2 ? 1.7 : x < 0.38 ? 0.88 : 1;
+  const pat = (70 + S.shop * 12) * (1 + bn('pat')) * (x < 0.2 ? 0.78 : x < 0.38 ? 1.35 : 1);
+  const usedNames = new Set(Q.map(q => q.nm));
+  const availNames = NM.filter(n => !usedNames.has(n));
+  const nm = (availNames.length ? availNames : NM)[Math.random() * (availNames.length || NM.length) | 0];
+  Q.push({
+    id: ++S.id,
+    r, tr, mul,
+    wn: ['screen','batt','glass','speaker','mic','vib','port','cam','board'].includes(r.id) ? [0,0,1,1,1,2][Math.random() * 6 | 0] : -1,
+    st: AV_STYLES[Math.random() * AV_STYLES.length | 0],
+    ph: PH[Math.random() * PH.length | 0],
+    nm,
+    pat, max: pat
+  });
+  rq();
+}
+
+function rq() {
+  const qs = $('queue');
+  const cr = $('custRow');
+  const mp = $('matPhones');
+  if (!Q.length) {
+    qs.innerHTML = `<div class="empty" style="width:100%;padding:14px 8px">Yeni müşteri bekleniyor…</div>`;
+    cr.innerHTML = '';
+    mp.querySelectorAll('.mat-phone').forEach(el => el.remove());
+    $('matHint').textContent = 'Müşteri bekleniyor…';
+    return;
+  }
+
+  qs.innerHTML = Q.map(q => {
+    const ok = S.tl[q.r.tool] > 0;
+    const pay = Math.round(q.r.pr * q.mul * sm());
+    const pct = Math.max(0, q.pat / q.max * 100);
+    return `<div class="qcard ${ok ? 'ready' : 'locked'}" data-id="${q.id}">
+      <div class="qt"><span>${esc(q.nm)}</span><span>${q.tr ? q.tr.split(' ')[0].slice(0,2) : ''}</span></div>
+      <div class="qf">${esc(q.ph)} · ${esc(q.r.n)}</div>
+      <div class="qp"><span>${fmt(pay)}</span><span style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? 'Hazır' : TOOLS[q.r.tool].ic}</span></div>
+      <div class="qbar"><i id="pb${q.id}" style="width:${pct}%;background:${pct < 30 ? 'var(--bad)' : pct < 60 ? 'var(--warn)' : 'var(--ok)'}"></i></div>
+    </div>`;
+  }).join('');
+
+  const vis = Q.slice(0, 3);
+  cr.innerHTML = vis.map(q => `<div class="avatar-slot" data-id="${q.id}" title="${esc(q.nm)}">${avatarSVG(q.st)}</div>`).join('');
+
+  mp.querySelectorAll('.mat-phone').forEach(el => el.remove());
+  const hintEl = $('matHint');
+  vis.forEach(q => {
+    const ok = S.tl[q.r.tool] > 0;
+    const d = document.createElement('div');
+    d.className = 'mat-phone' + (ok ? '' : ' locked');
+    d.dataset.id = q.id;
+    d.innerHTML = `<div class="mp-body"><div class="mp-pulse"></div>${phoneDamageSVG(q.r.id)}</div><div class="mp-lbl">${ok ? 'TAMİR' : TOOLS[q.r.tool].ic + ' AL'}</div>`;
+    mp.insertBefore(d, hintEl);
+  });
+  hintEl.textContent = vis.some(q => S.tl[q.r.tool] > 0)
+    ? 'Müşteriye veya masadaki telefona dokun'
+    : 'Önce Mağaza’dan gerekli ekipmanı al';
+
+  // Wall decor preview
+  const decEl = $('wallDecors');
+  let dh = '';
+  if (S.dc.plant) dh += `<div class="wd" style="left:10px;bottom:64px">🪴</div>`;
+  if (S.dc.neon) dh += `<div class="wd" style="right:14px;top:12px">🪧</div>`;
+  if (S.dc.cup) dh += `<div class="wd" style="left:14px;top:10px">🏆</div>`;
+  if (S.dc.tv) dh += `<div class="wd" style="right:14px;bottom:68px">📺</div>`;
+  if (S.dc.coffee) dh += `<div class="wd" style="left:46px;bottom:62px">☕</div>`;
+  decEl.innerHTML = dh;
+}
+
+function openCustById(id) {
+  const q = Q.find(x => x.id == id);
+  if (!q || job) return;
+  if (!S.tl[q.r.tool]) {
+    toast(TOOLS[q.r.tool].n + ' satın almalısın (Mağaza)');
+    return;
+  }
+  startJob(q, false);
+}
+$('queue').onclick = e => { const c = e.target.closest('.qcard'); if (c) openCustById(c.dataset.id); };
+$('custRow').onclick = e => { const c = e.target.closest('.avatar-slot'); if (c) openCustById(c.dataset.id); };
+$('matPhones').onclick = e => { const c = e.target.closest('.mat-phone'); if (c) openCustById(c.dataset.id); };
+
+/* ====== 2. EL AL/SAT (Second-hand flipping) ====== */
+function genMarket() {
+  MARKET = [];
+  const al = REP.filter(r => r.lv <= Math.max(1, S.lv));
+  const owned = al.filter(r => S.tl[r.tool] > 0);
+  for (let i = 0; i < 4; i++) {
+    const pool = (i < 2 && owned.length) ? owned : al;
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    const ph = PH[Math.floor(Math.random() * PH.length)];
+    const buy = Math.round((r.pr * 0.85 + 75 + S.lv * 16) * (0.88 + Math.random() * 0.24) / 5) * 5;
+    const sellEst = Math.max(buy + r.co + 90, Math.round((buy * (1.58 + Math.random() * 0.28) + r.pr * 0.55) / 5) * 5);
+    MARKET.push({id: ++S.id, ph, r, buy, sellEst, fixed:false, sellVal:0});
+  }
+}
+function spawnBidForListing(ad) {
+  if (!ad) return;
+  const openCount = ad.bids.filter(b => b.status === 'open').length;
+  if (openCount >= 3) return;
+  if (ad.bids.length >= 5) {
+    ad.bids = ad.bids.filter((b,i) => b.status === 'open' || i < 3);
+  }
+  const used = new Set(ad.bids.filter(b => b.status === 'open').map(b => b.buyer));
+  const avail = BUYERS.filter(n => !used.has(n));
+  const buyer = (avail.length ? avail : BUYERS)[Math.floor(Math.random() * (avail.length || BUYERS.length))];
+
+  // STRICT LOGIC: Buyer ALWAYS offers strictly BELOW asking price (68%–95% of ad.ask)!
+  const ratio = 0.68 + Math.random() * 0.27;
+  const maxOffer = Math.max(50, ad.ask - 5);
+  const offer = Math.min(maxOffer, Math.max(50, Math.round((ad.ask * ratio) / 5) * 5));
+  const msgs = [
+    `Kardeşim ${fmt(offer)} olur mu, hemen gelip dükkândan alayım?`,
+    `Parça düzgünse ${fmt(offer)} verebilirim, nakit hazırım.`,
+    `Hocam pazarlık payı var mı? ${fmt(offer)} son fiyatım.`,
+    `${ad.ph} arıyordum, ${fmt(offer)} uygun dersen uğrayayım!`
+  ];
+  ad.bids.unshift({
+    id: ++S.id,
+    buyer,
+    offer,
+    msg: msgs[Math.floor(Math.random() * msgs.length)],
+    status: 'open',
+    tries: 0
+  });
+  if (activeTab === 't2' && subTab2 === 'ads') r2el();
+}
+
+function r2el() {
+  if (!MARKET.length) genMarket();
+  const openBids = S.listings.reduce((a,ad) => a + ad.bids.filter(b => b.status === 'open').length, 0);
+  let h = `<div class="subtabs">
+    <button data-st="inv" class="${subTab2==='inv'?'on':''}">Envanter (${S.inv.length}/6)</button>
+    <button data-st="mkt" class="${subTab2==='mkt'?'on':''}">2. El Pazar</button>
+    <button data-st="ads" class="${subTab2==='ads'?'on':''}">📱 ÇipPazar${openBids ? ' ('+openBids+')' : ''}</button>
+  </div>`;
+
+  if (subTab2 === 'inv') {
+    if (!S.inv.length) {
+      h += `<div class="card empty">Envanterin boş. <b>2. El Pazar</b> sekmesinden arızalı telefon al, onar ve <b>ÇipPazar</b>'dan ilana koyup pazarlıkla sat!</div>`;
+    } else {
+      h += S.inv.map(it => {
+        const hasTool = S.tl[it.r.tool] > 0;
+        if (it.fixed) {
+          return `<div class="card">
+            <div class="row">
+              <div><b>📱 ${esc(it.ph)}</b> <span class="tag ok">Onarıldı</span><div class="sub">Alış: ${fmt(it.buy)} · Önerilen satış: <b style="color:var(--acc)">${fmt(it.sellVal)}</b></div></div>
+            </div>
+            <div class="row" style="margin-top:8px;gap:6px">
+              <button class="btn" style="flex:1" data-a="list" data-id="${it.id}">📱 İlan Ver</button>
+              <button class="btn ok" style="flex:1" data-a="sell" data-id="${it.id}">Dükkândan Sat · ${fmt(Math.round(it.sellVal*0.92))}</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="card row">
+          <div><b>📱 ${esc(it.ph)}</b> <span class="tag bad">${esc(it.r.n)}</span><div class="sub">Alış: ${fmt(it.buy)} · Tahmini satış: ${fmt(it.sellEst)}</div></div>
+          <button class="btn ${hasTool ? '' : 'g'}" data-a="fix" data-id="${it.id}">${hasTool ? 'Tamir et' : TOOLS[it.r.tool].ic + ' Yok'}</button>
+        </div>`;
+      }).join('');
+    }
+  } else if (subTab2 === 'mkt') {
+    h += `<h3><span>Alınabilir Arızalı Cihazlar</span><button class="btn g" style="padding:4px 10px;font-size:11px" data-a="ref">Yenile (20 ₺)</button></h3>`;
+    h += MARKET.map(it => {
+      const canBuy = S.m >= it.buy && S.inv.length < 6;
+      return `<div class="card row">
+        <div><b>📱 ${esc(it.ph)}</b> <span class="tag acc">${esc(it.r.n)}</span><div class="sub">Tahmini kâr: +${fmt(it.sellEst - it.buy - it.r.co)} · Ekipman: ${TOOLS[it.r.tool].ic}</div></div>
+        <button class="btn" data-a="buy" data-id="${it.id}" ${canBuy ? '' : 'disabled'}>Al · ${fmt(it.buy)}</button>
+      </div>`;
+    }).join('');
+  } else {
+    h += `<div class="phone-frame">
+      <div class="pf-notch"></div>
+      <div class="pf-appbar"><span>ÇipPazar</span><span>${S.listings.length} Aktif İlan</span></div>`;
+    if (!S.listings.length) {
+      h += `<div class="empty" style="padding:20px 8px">Aktif ilanın yok.<br>Envanterdeki onarılmış telefonu <b>İlan Ver</b> ile buraya koy, alıcılardan yorum ve pazarlık teklifleri gelsin!</div>`;
+    } else {
+      h += S.listings.map(ad => {
+        const bidsHtml = ad.bids.length
+          ? ad.bids.map(bd => bd.status === 'open'
+            ? `<div class="ad-cmt">
+                <div class="ad-cmt-top"><b>💬 ${esc(bd.buyer)}</b><b style="color:var(--ok)">${fmt(bd.offer)}</b></div>
+                <div class="ad-cmt-msg">${esc(bd.msg)}</div>
+                <div class="ad-actions">
+                  <button class="btn ok" data-a="accBid" data-ad="${ad.id}" data-bid="${bd.id}">Kabul Et</button>
+                  ${bd.offer < ad.ask ? `<button class="btn" data-a="ctrBid" data-ad="${ad.id}" data-bid="${bd.id}">${fmt(Math.min(ad.ask, Math.round(bd.offer * 1.12 / 5) * 5))} İste</button>` : ''}
+                  <button class="btn g" data-a="rejBid" data-ad="${ad.id}" data-bid="${bd.id}">Reddet</button>
+                </div>
+              </div>`
+            : `<div class="ad-cmt" style="opacity:.55"><div class="ad-cmt-top"><b>${esc(bd.buyer)}</b><span>${bd.status==='left'?'Vazgeçti':'Reddedildi'}</span></div></div>`
+          ).join('')
+          : `<div class="sub" style="padding:6px 0;text-align:center">Alıcılar ilanı inceliyor… birazdan teklif gelir</div>`;
+        return `<div class="ad-card">
+          <div class="ad-head">
+            <div><b style="font-size:13.5px">📱 ${esc(ad.ph)}</b><div class="sub">${esc(ad.note)}</div></div>
+            <div style="text-align:right"><b style="color:var(--acc);font-size:14px">${fmt(ad.ask)}</b><div class="sub" style="font-size:10px">İlan Fiyatı</div></div>
+          </div>
+          ${bidsHtml}
+          <div style="margin-top:8px;text-align:right">
+            <button class="btn g" style="padding:4px 9px;font-size:10.5px" data-a="pullAd" data-ad="${ad.id}">İlanı Kaldır</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    h += `</div>`;
+  }
+  $('p2').innerHTML = h;
+}
+
+$('p2').onclick = e => {
+  const stBtn = e.target.closest('[data-st]');
+  if (stBtn) { subTab2 = stBtn.dataset.st; r2el(); return; }
+  const b = e.target.closest('button');
+  if (!b) return;
+  const a = b.dataset.a, id = +b.dataset.id, adId = +b.dataset.ad, bidId = +b.dataset.bid;
+  if (a === 'ref') {
+    if (S.m < 20) return toast('Yetersiz bakiye');
+    S.m -= 20; genMarket(); sfx('tick'); head(); r2el(); save(); return;
+  }
+  if (a === 'buy') {
+    const it = MARKET.find(x => x.id === id);
+    if (!it || S.m < it.buy || S.inv.length >= 6) return;
+    S.m -= it.buy;
+    MARKET = MARKET.filter(x => x.id !== id);
+    S.inv.push({...it});
+    toast(it.ph + ' envantere eklendi');
+    sfx('ok'); head(); r2el(); save();
+  } else if (a === 'fix') {
+    const it = S.inv.find(x => x.id === id);
+    if (!it) return;
+    if (!S.tl[it.r.tool]) return toast(TOOLS[it.r.tool].n + ' satın almalısın (Mağaza)');
+    startJob({id:it.id, r:it.r, ph:it.ph, nm:'Envanter', mul:1, wn:-1, tr:''}, true);
+  } else if (a === 'list') {
+    const it = S.inv.find(x => x.id === id);
+    if (!it || !it.fixed) return;
+    S.inv = S.inv.filter(x => x.id !== id);
+    const ad = {
+      id: ++S.id,
+      ph: it.ph,
+      r: it.r,
+      buy: it.buy,
+      ask: Math.round(it.sellVal * 1.12 / 5) * 5,
+      note: `${it.r.n} yenilendi · Temiz cihaz`,
+      bids: []
+    };
+    S.listings.unshift(ad);
+    subTab2 = 'ads';
+    toast(it.ph + ' ÇipPazar’da ilana kondu!');
+    sfx('snap');
+    setTimeout(() => spawnBidForListing(ad), 1400);
+    head(); r2el(); save();
+  } else if (a === 'sell') {
+    const it = S.inv.find(x => x.id === id);
+    if (!it || !it.fixed) return;
+    const price = Math.round(it.sellVal * 0.92);
+    S.inv = S.inv.filter(x => x.id !== id);
+    S.m += price;
+    pop(price); sfx('cash'); dqp('flip', 1); dqp('earn', price); gain(14 + it.r.lv * 4);
+    toast('Dükkândan satıldı! +' + fmt(price));
+    head(); r2el(); save();
+  } else if (a === 'accBid') {
+    const ad = S.listings.find(x => x.id === adId);
+    const bd = ad && ad.bids.find(x => x.id === bidId);
+    if (!ad || !bd) return;
+    S.listings = S.listings.filter(x => x.id !== adId);
+    S.m += bd.offer;
+    pop(bd.offer); sfx('cash'); dqp('flip', 1); dqp('earn', bd.offer); gain(18 + ad.r.lv * 5);
+    toast(`${bd.buyer} aldı! +${fmt(bd.offer)}`);
+    head(); r2el(); save();
+  } else if (a === 'ctrBid') {
+    const ad = S.listings.find(x => x.id === adId);
+    const bd = ad && ad.bids.find(x => x.id === bidId);
+    if (!ad || !bd) return;
+    bd.tries++;
+    const want = Math.min(ad.ask, Math.round(bd.offer * 1.12 / 5) * 5);
+    if (bd.offer >= ad.ask) return;
+    if (want <= ad.ask && Math.random() < 0.65 && bd.tries <= 2) {
+      bd.offer = want;
+      bd.msg = `Tamam hocam, ${fmt(want)} anlaşalım. Gelip alıyorum!`;
+      sfx('ok'); toast('Alıcı karşı teklifi kabul etti!');
+    } else if (bd.tries >= 2 || Math.random() < 0.35) {
+      bd.status = 'left';
+      sfx('bad'); toast(bd.buyer + ' fiyatta anlaşamadı');
+    } else {
+      const mid = Math.min(want - 5, Math.round((bd.offer + want) / 2 / 5) * 5);
+      bd.offer = Math.max(bd.offer + 5, mid);
+      bd.msg = `O kadar çıkamam ama ${fmt(bd.offer)} olur, el sıkışalım?`;
+      sfx('tick', 2); toast(bd.buyer + ' yeniden pazarlık yaptı!');
+    }
+    r2el(); save();
+  } else if (a === 'rejBid') {
+    const ad = S.listings.find(x => x.id === adId);
+    const bd = ad && ad.bids.find(x => x.id === bidId);
+    if (bd) { bd.status = 'rej'; sfx('tick', 0); r2el(); save(); }
+  } else if (a === 'pullAd') {
+    const ad = S.listings.find(x => x.id === adId);
+    if (!ad || S.inv.length >= 6) return toast('Envanter dolu');
+    S.listings = S.listings.filter(x => x.id !== adId);
+    S.inv.push({id:ad.id, ph:ad.ph, r:ad.r, buy:ad.buy, sellEst:ad.ask, sellVal:Math.round(ad.ask/1.12), fixed:true});
+    toast('İlan kaldırıldı, envantere döndü');
+    subTab2 = 'inv'; head(); r2el(); save();
+  }
+};
+
+/* ====== MAĞAZA ====== */
+function rs() {
+  let h = '<h3>Ekipman Yükseltmeleri</h3>';
+  for (const k in TOOLS) {
+    const t = TOOLS[k], l = S.tl[k], c = l ? cost(t.b, l) : t.b;
+    h += `<div class="card row">
+      <div><b>${t.ic} ${t.n}</b> <span class="tag ${l ? 'ok' : ''}">${l ? 'Sv ' + l + '/5' : 'Kilitli'}</span><div class="sub">${t.i}${l ? ' · İşlem hızı +%30/sv' : ''}</div></div>
+      <button class="btn" data-k="${k}" ${l >= 5 || S.m < c ? 'disabled' : ''}>${l >= 5 ? 'Maks' : fmt(c)}</button>
+    </div>`;
+  }
+  const sc = 300 * Math.pow(2, S.shop), ac = 500 * Math.pow(1.9, S.as);
+  h += '<h3>Dükkân ve Personel</h3>';
+  h += `<div class="card row">
+    <div><b>🏪 Dükkân genişlet</b> <span class="tag acc">Sv ${S.shop}/4</span><div class="sub">Daha fazla sıra, hızlı müşteri, +%6 kazanç</div></div>
+    <button class="btn" data-k="shop" ${S.shop >= 4 || S.m < sc ? 'disabled' : ''}>${S.shop >= 4 ? 'Maks' : fmt(sc)}</button>
+  </div>`;
+  h += `<div class="card row">
+    <div><b>🧑‍🔧 Çırak</b> <span class="tag acc">Sv ${S.as}/5</span><div class="sub">Sıradaki işleri otomatik yapar (orta kalite)</div></div>
+    <button class="btn" data-k="as" ${S.as >= 5 || S.m < ac ? 'disabled' : ''}>${S.as >= 5 ? 'Maks' : fmt(ac)}</button>
+  </div>`;
+  h += `<div style="text-align:center;margin-top:16px"><button class="btn g" id="rst">Oyunu sıfırla</button></div>`;
+  $('p3').innerHTML = h;
+}
+$('p3').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'rst') { $('cfmModal').classList.add('show'); return; }
+  const k = b.dataset.k;
+  let c;
+  if (k === 'shop') { c = 300 * Math.pow(2, S.shop); if (S.m < c) return; S.m -= c; S.shop++; }
+  else if (k === 'as') { c = 500 * Math.pow(1.9, S.as); if (S.m < c) return; S.m -= c; S.as++; }
+  else { const l = S.tl[k]; c = l ? cost(TOOLS[k].b, l) : TOOLS[k].b; if (S.m < c) return; S.m -= c; S.tl[k]++; }
+  sfx('ok'); toast('Satın alındı!');
+  head(); rs(); rq(); save();
+};
+$('cfmNo').onclick = () => $('cfmModal').classList.remove('show');
+$('cfmYes').onclick = () => {
+  try { localStorage.removeItem('chip_v2'); localStorage.removeItem('chip1'); } catch(e) {}
+  location.reload();
+};
+
+/* ====== DÜKKÂN (Isometric & Daily Quests) ====== */
+function rsh() {
+  dqi();
+  const it = [
+    ['🛠️',90,70], ['🧑‍🔧',125,100],
+    ...Object.keys(S.dc).filter(k => DEC[k]).map(k => [DEC[k][0], DEC[k][3], DEC[k][4]]),
+    ...Q.slice(0,4).map((q,i) => ['🧑', 56 + i * 26, 165])
+  ];
+  let h = `<div class="card"><b>🎯 Günlük görevler</b>${S.dq.t.map(t =>
+    `<div class="row sub" style="margin-top:6px;font-size:12px"><span>${t.ok ? '✅' : '⬜'} ${t.n} (${Math.min(Math.floor(t.p), t.g)}/${t.g})</span><b style="color:var(--acc)">${fmt(t.r)}</b></div>`
+  ).join('')}</div>`;
+  h += `<div class="card"><b>Dükkân adı</b><div class="row" style="margin-top:8px">
+    <input id="nm" maxlength="22" value="${esc(S.nm)}" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:13px">
+    <button class="btn" data-a="nm">Kaydet</button>
+  </div></div>`;
+  h += `<div class="scene"><div class="room" style="--wl:${WL[S.wl]};--fl:${FL[S.fl]}"><div class="fl"></div><div class="w1"><div class="sgn">${esc(S.nm)}</div></div><div class="w2"></div>${it.map(([e,x,y]) => `<div class="it3" style="left:${x}px;top:${y}px">${e}</div>`).join('')}</div></div>`;
+  h += `<div class="card row"><div><b>${'🏪'.repeat(S.br)} ${S.br} şube</b><div class="sub">Pasif gelir: ${fmt(inc())}/sn</div></div><button class="btn" data-a="br" ${S.br >= 4 || S.m < brc() ? 'disabled' : ''}>${S.br >= 4 ? 'Maks' : fmt(brc())}</button></div>`;
+  h += `<div class="card"><b>Duvar rengi</b><div class="sw">${WL.map((c,i) => `<button data-a="wl${i}" style="background:${c}" class="${S.wl === i ? 'on' : ''}"></button>`).join('')}</div><b>Zemin</b><div class="sw" style="margin-bottom:0">${FL.map((c,i) => `<button data-a="fl${i}" style="background:${c}" class="${S.fl === i ? 'on' : ''}"></button>`).join('')}</div></div>`;
+  h += Object.keys(DEC).map(k => {
+    const d = DEC[k];
+    return `<div class="card row"><div><b>${d[0]} ${d[1]}</b><div class="sub">${d[6]}</div></div><button class="btn" data-a="d${k}" ${S.dc[k] || S.m < d[2] ? 'disabled' : ''}>${S.dc[k] ? 'Alındı' : fmt(d[2])}</button></div>`;
+  }).join('');
+  $('p4').innerHTML = h;
+}
+$('p4').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'nm') { S.nm = ($('nm').value.trim() || 'Çip Tamirhanesi').slice(0, 22); toast('Dükkân adı: ' + S.nm); }
+  else if (a === 'br') { if (S.m < brc()) return; S.m -= brc(); S.br++; toast('Yeni şube açıldı!'); }
+  else if (a.startsWith('wl')) S.wl = +a.slice(2);
+  else if (a.startsWith('fl')) S.fl = +a.slice(2);
+  else {
+    const k = a.slice(1), c = DEC[k][2];
+    if (S.dc[k] || S.m < c) return;
+    S.m -= c; S.dc[k] = 1;
+    toast(DEC[k][1] + ' yerleşti!');
+  }
+  sfx('ok'); head(); rsh(); rq(); save();
+};
+
+/* Guide Modal */
+$('guideBtn').onclick = () => {
+  $('guideBox').innerHTML = `<h2>Rehber & İpuçları</h2>
+    <p class="sub" style="font-size:12.5px;margin:0 0 10px">Müşteriye veya masadaki telefona dokun, altta parlayan doğru aleti seç ve adımları tamamla. Tornavidada vidanın çevresinde daire çizebilir, kaydırabilir veya basılı tutup çevirebilirsin.</p>
+    ${REP.map(r => `<div class="kv"><div><b>${r.n}</b><div class="sub">Sv ${r.lv}+ · ${TOOLS[r.tool].ic} ${TOOLS[r.tool].n}</div></div><b style="color:var(--acc)">${fmt(r.pr)}</b></div>`).join('')}
+    <button class="btn" style="width:100%;margin-top:12px" id="closeGuide">Anladım</button>`;
+  $('guideModal').classList.add('show');
+  $('closeGuide').onclick = () => $('guideModal').classList.remove('show');
+};
+$('guideModal').onclick = e => { if (e.target === $('guideModal')) $('guideModal').classList.remove('show'); };
+
+/* Tab Switching */
+['t1','t2','t3','t4'].forEach(id => {
+  $(id).onclick = () => {
+    activeTab = id;
+    ['1','2','3','4'].forEach(n => {
+      $('t' + n).classList.toggle('on', 't' + n === id);
+      $('p' + n).classList.toggle('on', 't' + n === id);
+    });
+    if (id === 't2') r2el();
+    if (id === 't3') rs();
+    if (id === 't4') rsh();
+  };
+});
+
+/* Stage Scaling for every screen size */
+function fitStage() {
+  const wrap = $('stgWrap');
+  const stg = $('stg');
+  if (!wrap || !stg || !$('job').classList.contains('show')) return;
+  const wr = wrap.getBoundingClientRect();
+  const scale = Math.min(wr.width / 332, wr.height / 372, 1.35);
+  stg.style.transform = `scale(${Math.max(0.65, scale).toFixed(3)})`;
+}
+window.addEventListener('resize', fitStage);
+
+/* ====== REPAIR WORKBENCH ENGINE ====== */
+function stagePos(e) {
+  const r = $('stg').getBoundingClientRect();
+  const sx = r.width / 320 || 1;
+  const sy = r.height / 360 || 1;
+  return { x: (e.clientX - r.left) / sx, y: (e.clientY - r.top) / sy };
+}
+
+function updateJobStats() {
+  if (!job) return;
+  const qual = Math.max(35, Math.round((1 - mis * 0.11) * 100));
+  let est;
+  if (job.isInv) {
+    const invItem = S.inv.find(x => x.id === job.q.id);
+    const baseEst = invItem ? invItem.sellEst : job.q.r.pr * 2;
+    est = Math.round(baseEst * (0.75 + 0.35 * (qual / 100)));
+  } else {
+    est = Math.round(job.q.r.pr * job.q.mul * sm() * (0.5 + 0.7 * (qual / 100)) - job.q.r.co * (job.pq ? job.pq[1] : 1));
+  }
+  $('jStepNum').textContent = (si + 1) + '/' + stp.length;
+  $('jQual').textContent = '%' + qual;
+  $('jQual').style.color = qual >= 85 ? 'var(--ok)' : qual >= 60 ? 'var(--acc)' : 'var(--bad)';
+  $('jPay').textContent = fmt(Math.max(0, est));
+  $('stepper').innerHTML = stp.map((_,i) => `<i class="${i < si ? 'done' : i === si ? 'cur' : ''}"></i>`).join('');
+}
+
+function startJob(q, isInv) {
+  stp = STEPS[q.r.id].slice();
+  if (Math.random() < 0.45 && q.r.lv < 4 && q.r.id !== 'water') {
+    stp.splice(1, 0, RB('Tozu ve izleri bezle temizle', 'dust'));
+  }
+  spd = 1 + 0.3 * (S.tl[q.r.tool] - 1);
+  job = { q, isInv, pq: null, pi: undefined };
+  si = 0; mis = 0; tool = null;
+  $('jt').textContent = q.ph + ' · ' + q.r.n;
+  $('jd').textContent = q.r.d;
+  $('monStatus').textContent = 'TAMİRDE';
+  $('job').classList.add('show');
+  fitStage();
+  step();
+}
+
+function tb() {
+  const req = stp[si] ? stp[si].tool : null;
+  $('tools').innerHTML = Object.keys(TL).map(k => {
+    const cls = ['tb'];
+    if (tool === k) cls.push('on');
+    else if (!tool && req === k) cls.push('hint');
+    return `<button class="${cls.join(' ')}" data-k="${k}"><span>${TL[k][0]}</span>${TL[k][1]}</button>`;
+  }).join('');
+}
+
+$('tools').onclick = e => {
+  const b = e.target.closest('.tb');
+  if (!b || !job) return;
+  const k = b.dataset.k;
+  if (k === stp[si].tool) {
+    tool = k;
+    tb();
+    sfx('snap');
+    $('stg').classList.add('on');
+  } else {
+    mis += 0.5;
+    sfx('bad');
+    b.classList.add('sh');
+    toast('Bu adım için ' + TL[stp[si].tool][1] + ' gerekli!');
+    updateJobStats();
+    setTimeout(() => b.classList.remove('sh'), 360);
+  }
+};
+
+function step() {
+  if (!job) return;
+  const s = stp[si];
+  stepTok++;
+  if (tool !== s.tool) tool = null;
+  tb();
+  updateJobStats();
+
+  const hints = {
+    screw: ' · Daire çiz veya basılı tutarak döndür',
+    pry: ' · Sarı noktadan başlayıp kenarı takip et',
+    swap: s.tool === 'cab' ? ' · Fişi sokete hizalayıp yukarı it' : ' · Parça seç, ▲ işaretlerini hizala',
+    hold: s.tool === 'sol' ? ' · Havyayı pade tut → ısınınca çek → lehimi sürükle' :
+          s.tool === 'us' ? ' · Kartı ultrasonik banyoya bırak' :
+          ' · Doğru telefon yazılımını seç',
+    rub: ' · Bezle sürterek tüm lekeleri temizle',
+    diag: ' · Çiplere dokunarak sıcak/soğuk ipucunu izle',
+    code: ' · Terminaldeki 6 haneli kurtarma kodunu tuşla'
+  };
+  $('js').textContent = s.x + (hints[s.t] || '');
+
+  const g = $('stg');
+  g.className = tool ? 'on' : '';
+  const isLastScrew = (si === stp.length - 1 && s.t === 'screw' && stp.length > 1);
+  const hasPryBefore = stp.slice(0, si).some(st => st.t === 'pry');
+  // ONLY show internal PCB after cover/screen has actually been pried off (or on open-board steps)!
+  const isPcb = !s.g && !isLastScrew && s.t !== 'pry' && (hasPryBefore || ['sol','us','diag'].includes(s.tool));
+  const showCrack = job.q.r.id === 'screen' && !hasPryBefore && !s.g;
+  const sideBtns = '<div class="ph-btn-r"></div><div class="ph-btn-l1"></div><div class="ph-btn-l2"></div>';
+  if (s.g) {
+    g.innerHTML = `<div class="el" style="left:160px;top:98px;font-size:74px">${s.g}</div>`;
+  } else if (s.t === 'pry') {
+    // Layered! Actual PCB sits underneath; removable cracked glass/cover sits ON TOP
+    g.innerHTML = `${sideBtns}<div class="ph-chassis pcb">${phoneInternalsSVG(true, false, job.q.r.id, si)}</div><div class="ph-lid" id="phLid">${phoneInternalsSVG(false, job.q.r.id === 'screen', job.q.r.id, si)}</div>`;
+  } else {
+    g.innerHTML = `${sideBtns}<div class="ph-chassis${isPcb ? ' pcb' : ''}">${phoneInternalsSVG(isPcb, showCrack, job.q.r.id, si)}</div>`;
+  }
+
+  ({screw:mScrew, pry:mPry, swap:mSwap, hold:mHold, rub:mRub, diag:mDiag, code:mCode})[s.t](s, g);
+}
+
+function next() {
+  spark();
+  si++;
+  if (si >= stp.length) return finish();
+  setTimeout(() => { if (job) step(); }, 320);
+}
+
+/* ====== FIXED & UPGRADED SCREWDRIVER MINI-GAME ====== */
+function mScrew(s, g) {
+  const tk = stepTok;
+  const SP = [[104,36],[216,36],[104,244],[216,244],[160,34],[160,246]];
+  const n = 4;
+  const pts = SP.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  const needDeg = 360 / Math.min(1.4, spd * 0.9);
+  let done = 0;
+
+  // Magnetic screw tray
+  const tray = document.createElement('div');
+  tray.className = 'scr-tray';
+  tray.innerHTML = '<b>VİDA</b><div class="scr-dots" id="sdots"></div>';
+  g.appendChild(tray);
+
+  // Animated visible screwdriver that snaps onto active screw & spins
+  const drv = document.createElement('div');
+  drv.className = 'drv-cursor';
+  drv.innerHTML = `<svg viewBox="0 0 24 110" width="18" height="106">
+    <rect x="9" y="0" width="6" height="44" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+    <rect x="5" y="42" width="14" height="62" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+    <rect x="8" y="50" width="8" height="42" rx="3" fill="#15803d"/>
+  </svg>`;
+  g.appendChild(drv);
+
+  const ringCirc = 2 * Math.PI * 24;
+
+  pts.forEach(([cx, cy]) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'it scr-wrap';
+    wrap.style.left = cx + 'px';
+    wrap.style.top = cy + 'px';
+    wrap.innerHTML = `
+      <svg class="scr-ring" viewBox="0 0 56 56">
+        <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4"/>
+        <circle class="srp" cx="28" cy="28" r="24" fill="none" stroke="#f4c942" stroke-width="4" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringCirc}" stroke-linecap="round"/>
+      </svg>
+      <div class="scr-head"></div>`;
+    const headEl = wrap.querySelector('.scr-head');
+    const srp = wrap.querySelector('.srp');
+
+    let active = false;
+    let isDone = false;
+    let tot = 0;
+    let lastA = null;
+    let lastX = 0, lastY = 0;
+    let tickK = 0;
+    let holdTimer = null;
+
+    const render = () => {
+      const p = Math.min(1, tot / needDeg);
+      headEl.style.transform = `rotate(${tot}deg) scale(${1 + p * 0.22})`;
+      srp.style.strokeDashoffset = (ringCirc * (1 - p)).toFixed(1);
+      if (p > 0.7) srp.style.stroke = '#4cd98a';
+      drv.style.left = (cx - 9) + 'px';
+      drv.style.top = (cy + 2) + 'px';
+      drv.style.transform = `rotate(${Math.sin(tot * Math.PI / 45) * 10}deg)`;
+      const tkNow = Math.floor(tot / 45);
+      if (tkNow !== tickK) { tickK = tkNow; sfx('screw', tkNow % 6); }
+      if (tot >= needDeg && !isDone) {
+        isDone = true;
+        active = false;
+        clearInterval(holdTimer);
+        drv.classList.remove('show');
+        wrap.classList.add('out');
+        sfx('ok');
+        const dot = document.createElement('div');
+        dot.className = 'scr-dot';
+        const dbox = $('sdots');
+        if (dbox) dbox.appendChild(dot);
+        if (++done === n) next();
+      }
+    };
+
+    const startHold = () => {
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        if (!active || isDone || tk !== stepTok || !job) { clearInterval(holdTimer); return; }
+        // Gentle automatic ratchet while holding so mobile users never get stuck
+        tot += 18 * Math.min(1.4, spd);
+        render();
+      }, 65);
+    };
+
+    wrap.onpointerdown = e => {
+      if (isDone) return;
+      e.preventDefault();
+      active = true;
+      try { wrap.setPointerCapture(e.pointerId); } catch(err) {}
+      const pt = stagePos(e);
+      lastX = pt.x; lastY = pt.y;
+      const dx = pt.x - cx, dy = pt.y - cy;
+      lastA = Math.hypot(dx, dy) > 8 ? Math.atan2(dy, dx) * 180 / Math.PI : null;
+      drv.classList.add('show');
+      tot += 24; // Immediate visual rotation feedback on touch!
+      render();
+      startHold();
+    };
+
+    wrap.onpointermove = e => {
+      if (!active || isDone) return;
+      const pt = stagePos(e);
+      const dx = pt.x - cx, dy = pt.y - cy;
+      const dist = Math.hypot(dx, dy);
+      const moveDist = Math.hypot(pt.x - lastX, pt.y - lastY);
+      lastX = pt.x; lastY = pt.y;
+
+      if (dist > 8) {
+        const a = Math.atan2(dy, dx) * 180 / Math.PI;
+        if (lastA !== null) {
+          let dl = a - lastA;
+          if (dl > 180) dl -= 360;
+          if (dl < -180) dl += 360;
+          tot += Math.abs(dl) * 1.15;
+        }
+        lastA = a;
+      } else if (moveDist > 1.5) {
+        // Fallback linear wobble inside dead-zone center
+        tot += moveDist * 4.5;
+      }
+      render();
+    };
+
+    const end = () => {
+      active = false;
+      lastA = null;
+      clearInterval(holdTimer);
+      drv.classList.remove('show');
+    };
+    wrap.onpointerup = end;
+    wrap.onpointercancel = end;
+    wrap.onlostpointercapture = end;
+    g.appendChild(wrap);
+  });
+}
+
+/* ====== SMOOTH BEZEL PRY TOOL ====== */
+function mPry(s, g) {
+  const ph = g.querySelector('#phLid') || g.firstChild;
+  const sv = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  sv.setAttribute('style','position:absolute;left:0;top:0;width:320px;height:360px;pointer-events:none');
+  // Phone chassis bounds: x=82..238 (w=156), y=14..270 (h=256)
+  sv.innerHTML = `
+    <rect x="82" y="14" width="156" height="256" rx="26" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="5"/>
+    <rect id="pryProg" x="82" y="14" width="156" height="256" rx="26" fill="none" stroke="#4cd98a" stroke-width="6" pathLength="824" stroke-dasharray="0 824" stroke-linecap="round"/>
+    <circle cx="82" cy="36" r="10" fill="#f4c942" stroke="#19160a" stroke-width="2"/>`;
+  const pr = sv.querySelector('#pryProg');
+  const card = document.createElement('div');
+  card.className = 'it';
+  card.style.cssText = 'left:82px;top:36px;font-size:38px;cursor:grab;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))';
+  card.textContent = '💳';
+
+  // Build perimeter sample points for smooth gap-free tracing
+  const pathPts = [];
+  const stepN = 6;
+  for (let x = 82; x <= 238; x += stepN) pathPts.push([x, 14]);
+  for (let y = 14; y <= 270; y += stepN) pathPts.push([238, y]);
+  for (let x = 238; x >= 82; x -= stepN) pathPts.push([x, 270]);
+  for (let y = 270; y >= 14; y -= stepN) pathPts.push([82, y]);
+  const visited = new Uint8Array(pathPts.length);
+  let covered = 0, on = false, off = false, lastK = 0;
+
+  card.onpointerdown = e => {
+    on = true;
+    try { card.setPointerCapture(e.pointerId); } catch(err) {}
+  };
+  card.onpointermove = e => {
+    if (!on) return;
+    const pt = stagePos(e);
+    card.style.left = pt.x + 'px';
+    card.style.top = pt.y + 'px';
+
+    let bestD = 1e9, bestIdx = -1;
+    for (let i = 0; i < pathPts.length; i++) {
+      const d = Math.hypot(pt.x - pathPts[i][0], pt.y - pathPts[i][1]);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    }
+    if (bestD > 48) {
+      if (!off) { off = true; mis += 0.25; sfx('bad'); updateJobStats(); }
+      return;
+    }
+    off = false;
+    // Mark nearby perimeter segments visited (forgiving around corners)
+    for (let j = -3; j <= 3; j++) {
+      const idx = (bestIdx + j + pathPts.length) % pathPts.length;
+      if (!visited[idx]) { visited[idx] = 1; covered++; }
+    }
+    const pct = Math.min(1, covered / (pathPts.length * 0.88));
+    pr.setAttribute('stroke-dasharray', (pct * 824) + ' 824');
+    const k = Math.floor(pct * 6);
+    if (k !== lastK) {
+      lastK = k; sfx('tick', 2);
+      ph.style.transform = `translateY(${-k * 2}px) rotate(${-k * 0.4}deg)`;
+    }
+    if (pct >= 1) {
+      on = false;
+      ph.classList.add('off');
+      sfx('snap');
+      toast(job.q.r.id === 'screen' ? 'Ön cam kaldırıldı!' : 'Arka kapak söküldü!');
+      setTimeout(() => { if (job) next(); }, 280);
+    }
+  };
+  const end = () => { on = false; };
+  card.onpointerup = end;
+  card.onpointercancel = end;
+  g.append(sv, card);
+}
+
+/* ====== DUST & WATER CLEANING MINI-GAME ====== */
+function mRub(s, g) {
+  const isWater = s.mode === 'water';
+  const count = 16;
+  const dots = [];
+  for (let i = 0; i < count; i++) {
+    const x = 104 + Math.random() * 112;
+    const y = 52 + Math.random() * 176;
+    const sz = 14 + Math.random() * 14;
+    const d = document.createElement('div');
+    d.className = 'dust-dot';
+    d.style.left = (x - sz/2) + 'px';
+    d.style.top = (y - sz/2) + 'px';
+    d.style.width = sz + 'px';
+    d.style.height = sz + 'px';
+    d.style.background = isWater
+      ? 'radial-gradient(circle at 35% 30%, #e0f2fe, #38bdf8 65%, #0284c7)'
+      : 'radial-gradient(circle at 40% 40%, #a8a29e, #57534e 75%)';
+    d.style.opacity = isWater ? '0.88' : '0.78';
+    d.dataset.clean = '0';
+    g.appendChild(d);
+    dots.push({el:d, x, y, clean:false});
+  }
+
+  const area = document.createElement('div');
+  area.className = 'it';
+  area.style.cssText = 'left:160px;top:142px;width:180px;height:260px;cursor:grab';
+  const m = document.createElement('div');
+  m.className = 'meter';
+  m.innerHTML = '<i></i>';
+  const cloth = document.createElement('div');
+  cloth.className = 'el';
+  cloth.style.cssText = 'left:160px;top:142px;font-size:44px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))';
+  cloth.textContent = '🧽';
+
+  let on = false, cleaned = 0;
+  const scrub = pt => {
+    cloth.style.left = pt.x + 'px';
+    cloth.style.top = pt.y + 'px';
+    for (const d of dots) {
+      if (d.clean) continue;
+      if (Math.hypot(pt.x - d.x, pt.y - d.y) < 34) {
+        d.clean = true;
+        d.el.style.opacity = '0';
+        d.el.style.transform = 'scale(0.2)';
+        cleaned++;
+        if (cleaned % 3 === 0) sfx('tick', 4);
+      }
+    }
+    const pct = Math.min(100, (cleaned / count) * 100);
+    m.firstChild.style.width = pct + '%';
+    if (cleaned >= count) {
+      on = false;
+      sfx('ok');
+      next();
+    }
+  };
+  area.onpointerdown = e => { on = true; try { area.setPointerCapture(e.pointerId); } catch(err) {} scrub(stagePos(e)); };
+  area.onpointermove = e => { if (on) scrub(stagePos(e)); };
+  area.onpointerup = area.onpointercancel = () => { on = false; };
+  g.append(area, m, cloth);
+}
+
+/* ====== PART CHOICE & ALIGNMENT ====== */
+function mSwap(s, g) {
+  if (s.tool === 'cab') return mCab(s, g);
+  mPart(s, g);
+}
+function mPart(s, g) {
+  const Qs = [['Ucuz',0.5,0.85],['Muadil',1,1],['Orijinal',1.7,1.18]];
+  const bx = document.createElement('div');
+  bx.className = 'el';
+  bx.style.cssText = 'left:160px;top:148px;display:flex;gap:6px;pointer-events:auto;z-index:8';
+  const msg = job.q.wn >= 0
+    ? `Müşteri <b>${['ucuz','muadil','orijinal'][job.q.wn]}</b> parça istiyor`
+    : 'Takılacak parçanın kalitesini seç';
+  bx.innerHTML = `<div style="position:absolute;top:-38px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#ffe9a3;background:rgba(10,25,20,.92);padding:4px 10px;border-radius:99px;border:1px solid rgba(244,201,66,.4)">${msg}</div>`
+    + Qs.map((q,i) => `<button class="part-card ${job.q.wn === i ? 'pref' : ''}" data-i="${i}">
+      <div style="display:flex;justify-content:center;margin-bottom:3px">${partSVG(job.q.r.id)}</div>
+      <div style="font-weight:800;font-size:12px">${q[0]}</div>
+      <div style="font-size:11px;color:var(--acc);font-weight:700">${fmt(job.q.r.co * q[1])}</div>
+    </button>`).join('');
+  bx.onclick = e => {
+    const b = e.target.closest('.part-card');
+    if (!b) return;
+    if (!$('stg').classList.contains('on')) return toast('Önce cımbızı seç!');
+    job.pq = Qs[+b.dataset.i];
+    job.pi = +b.dataset.i;
+    bx.remove();
+    sfx('snap');
+    toast(job.pq[0] + ' parça seçildi');
+    updateJobStats();
+    mPlace(s, g);
+  };
+  g.appendChild(bx);
+}
+function mPlace(s, g) {
+  const sl = document.createElement('div');
+  sl.className = 'el slot2';
+  sl.style.cssText = 'left:160px;top:138px';
+  sl.innerHTML = '<b>▲</b>';
+
+  const p = document.createElement('div');
+  p.className = 'it pt';
+  const hx = 160, hy = 294;
+  p.style.left = hx + 'px'; p.style.top = hy + 'px';
+  const ic = document.createElement('div');
+  ic.className = 'pti';
+  ic.innerHTML = `<b>▲</b>${partSVG(job.q.r.id)}`;
+  p.appendChild(ic);
+
+  let rot = 90 * (1 + (Math.random() * 3 | 0));
+  let z = 1, on = false, mv = false, sx = 0, sy = 0;
+  const ap = () => { ic.style.transform = `rotate(${rot}deg) scale(${z})`; };
+  ap();
+
+  const hint = document.createElement('div');
+  hint.className = 'el';
+  hint.style.cssText = 'left:160px;top:345px;font-size:11px;color:var(--mut);white-space:nowrap;font-weight:700';
+  hint.textContent = 'Dokun: 90° döndür · ▲ hizala · Sürükle: tak';
+
+  p.onpointerdown = e => {
+    on = true; mv = false; sx = e.clientX; sy = e.clientY;
+    try { p.setPointerCapture(e.pointerId); } catch(err) {}
+    z = 1.12; ap();
+  };
+  p.onpointermove = e => {
+    if (!on) return;
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 9) mv = true;
+    if (mv) {
+      const pt = stagePos(e);
+      p.style.left = pt.x + 'px'; p.style.top = pt.y + 'px';
+    }
+  };
+  p.onpointerup = p.onpointercancel = e => {
+    if (!on) return;
+    on = false; z = 1; ap();
+    if (!mv) { rot += 90; ap(); sfx('tick', 2); return; }
+    const pt = stagePos(e);
+    const d = Math.hypot(pt.x - 160, pt.y - 138);
+    if (d < 56) {
+      if (rot % 360 === 0) {
+        p.style.left = '160px'; p.style.top = '138px';
+        p.style.pointerEvents = 'none';
+        ic.classList.add('bnc');
+        sfx('snap');
+        next();
+      } else {
+        mis += 0.5; sfx('bad'); updateJobStats();
+        toast('Ters yön! ▲ işaretini yukarı döndür');
+        p.style.left = hx + 'px'; p.style.top = hy + 'px';
+      }
+    } else {
+      p.style.left = hx + 'px'; p.style.top = hy + 'px';
+    }
+  };
+  g.append(sl, p, hint);
+}
+
+/* ====== MAGNETIC USB-C CABLE ====== */
+function mCab(s, g) {
+  const PY = 158;
+  const sv = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  sv.setAttribute('style','position:absolute;left:0;top:0;width:320px;height:360px;pointer-events:none');
+  sv.innerHTML = `<rect x="142" y="${PY - 6}" width="36" height="16" rx="4" fill="#0a0f12" stroke="#f4c942" stroke-width="2.5"/>
+    <path id="cabLine" fill="none" stroke="#9aa7ad" stroke-width="8" stroke-linecap="round"/>`;
+  const cp = sv.querySelector('#cabLine');
+  const plug = document.createElement('div');
+  plug.className = 'it usb-plug';
+
+  const put = (x, y) => {
+    plug.style.left = x + 'px';
+    plug.style.top = y + 'px';
+    cp.setAttribute('d', `M260 356 Q220 ${(y + 356)/2 + 30} ${x} ${y + 18}`);
+  };
+  put(215, 290);
+
+  let on = false;
+  plug.onpointerdown = e => { on = true; try { plug.setPointerCapture(e.pointerId); } catch(err) {} };
+  plug.onpointermove = e => {
+    if (!on) return;
+    const pt = stagePos(e);
+    put(pt.x, pt.y);
+    if (Math.hypot(pt.x - 160, pt.y - (PY + 26)) < 32) {
+      put(160, PY + 26);
+      on = false;
+      plug.style.pointerEvents = 'none';
+      sfx('snap');
+      next();
+    }
+  };
+  plug.onpointerup = plug.onpointercancel = () => { on = false; };
+  g.append(sv, plug);
+}
+
+/* ====== SOLDERING, BATH, FIRMWARE ====== */
+function mHold(s, g) {
+  if (s.tool === 'sol') return mSol(s, g);
+  if (s.tool === 'us') return mBath(s, g);
+  return mFirm(s, g);
+}
+function mSol(s, g) {
+  const tk = stepTok;
+  const pts = PADS[s.n] || PADS[2];
+  const ht = Math.min(1.45, spd * 0.9);
+  let ix = -99, iy = -99, cnt = 0, last = performance.now();
+
+  const pads = pts.map(([x, y]) => {
+    const d = document.createElement('div');
+    d.className = 'it pad';
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    d.textContent = '○';
+    d.x = x; d.y = y; d.h = 0; d.hot = 0; d.done = false;
+    g.appendChild(d);
+    return d;
+  });
+
+  const iron = document.createElement('div');
+  iron.className = 'it iron-tool';
+  iron.style.left = '256px'; iron.style.top = '312px';
+  iron.innerHTML = `<svg viewBox="0 0 28 120" width="22" height="112">
+    <path d="M11 118 L17 118 L18 82 L10 82 Z" fill="#f97316"/>
+    <rect x="8" y="54" width="12" height="30" rx="2" fill="#cbd5e1"/>
+    <rect x="4" y="4" width="20" height="52" rx="8" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+  </svg>`;
+
+  const wire = document.createElement('div');
+  wire.className = 'it wire-tool';
+  wire.style.left = '64px'; wire.style.top = '306px';
+  wire.textContent = '🧵';
+
+  const hint = document.createElement('div');
+  hint.className = 'el';
+  hint.style.cssText = 'left:160px;top:345px;font-size:10.5px;color:#ffe9a3;white-space:nowrap;font-weight:700';
+  hint.textContent = 'Havyayla ısıt (yeşil halka) → 🧵 lehimi pade sürükle';
+
+  const drag = (el, fn) => {
+    let on = false;
+    el.onpointerdown = e => { on = true; try { el.setPointerCapture(e.pointerId); } catch(err) {} };
+    el.onpointermove = e => {
+      if (!on) return;
+      const pt = stagePos(e);
+      el.style.left = pt.x + 'px'; el.style.top = pt.y + 'px';
+      fn(pt.x, pt.y, false);
+    };
+    el.onpointerup = el.onpointercancel = e => {
+      if (!on) return;
+      on = false;
+      const pt = stagePos(e);
+      fn(pt.x, pt.y, true);
+    };
+  };
+
+  drag(iron, (x, y, up) => {
+    ix = up ? -99 : x; iy = up ? -99 : y;
+    if (up) {
+      pads.forEach(p => { if (!p.done && p.h >= 0.55) p.hot = 5.5; });
+      iron.style.left = '256px'; iron.style.top = '312px';
+    }
+  });
+  drag(wire, (x, y, up) => {
+    if (!up) return;
+    const p = pads.find(p => !p.done && Math.hypot(p.x - x, p.y - y) < 42);
+    if (p) {
+      if (p.hot > 0 || p.h >= 0.55) {
+        p.done = true;
+        p.classList.add('done');
+        p.textContent = '●';
+        sfx('snap');
+        if (++cnt === pts.length) return next();
+      } else {
+        mis += 0.3; sfx('bad'); updateJobStats();
+        toast('Pad henüz soğuk! Önce havyayı tut');
+      }
+    }
+    wire.style.left = '64px'; wire.style.top = '306px';
+  });
+
+  g.append(hint, iron, wire);
+  (function lp(now) {
+    if (tk !== stepTok || !job) return;
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    pads.forEach(p => {
+      if (p.done) return;
+      if (Math.hypot(p.x - ix, p.y - iy) < 36) {
+        p.h += dt * 0.85 * ht;
+        p.hot = 0;
+        if (p.h > 1.75) {
+          p.h = 0; mis += 0.6; sfx('bad'); updateJobStats();
+          toast('Pad aşırı ısındı!');
+          const f = document.createElement('div');
+          f.className = 'el sp';
+          f.textContent = '💨';
+          f.style.cssText = `left:${p.x}px;top:${p.y}px;font-size:28px`;
+          g.appendChild(f);
+          setTimeout(() => f.remove(), 850);
+        }
+      } else if (p.hot > 0) {
+        p.hot -= dt;
+        if (p.hot <= 0) p.h = 0;
+      } else {
+        p.h = Math.max(0, p.h - dt * 0.4);
+      }
+      const h = p.h;
+      p.style.background = `hsl(${45 - Math.min(1,h) * 30}, ${h > 0.05 ? 82 : 12}%, ${24 + Math.min(1,h) * 28}%)`;
+      p.style.boxShadow = h > 0.05 ? `0 0 ${h * 22}px ${h * 5}px rgba(255,${190 - Math.min(1,h) * 90},45,${Math.min(1,h)})` : 'none';
+      p.style.borderColor = (p.hot > 0 || h >= 0.55) ? '#4cd98a' : 'var(--line)';
+    });
+    requestAnimationFrame(lp);
+  })(last);
+}
+
+function mBath(s, g) {
+  const tk = stepTok;
+  const tank = document.createElement('div');
+  tank.className = 'el tank';
+  tank.style.cssText = 'left:160px;top:248px';
+  const bd = document.createElement('div');
+  bd.className = 'it';
+  bd.style.cssText = 'left:160px;top:92px;font-size:52px;cursor:grab';
+  bd.textContent = '🟩';
+  const m = document.createElement('div');
+  m.className = 'meter';
+  m.style.top = '324px';
+  m.innerHTML = '<i></i>';
+
+  let on = false;
+  bd.onpointerdown = e => { on = true; try { bd.setPointerCapture(e.pointerId); } catch(err) {} };
+  bd.onpointermove = e => {
+    if (!on) return;
+    const pt = stagePos(e);
+    bd.style.left = pt.x + 'px'; bd.style.top = pt.y + 'px';
+  };
+  bd.onpointerup = bd.onpointercancel = e => {
+    if (!on) return;
+    on = false;
+    const pt = stagePos(e);
+    if (Math.abs(pt.x - 160) < 95 && pt.y > 180) {
+      bd.style.left = '160px'; bd.style.top = '262px';
+      bd.style.pointerEvents = 'none';
+      bd.classList.add('wob');
+      let p = 0, last = performance.now();
+      (function lp(now) {
+        if (tk !== stepTok || !job) return;
+        p += (now - last) / 1000 / (2.4 / Math.min(1.4, spd));
+        last = now;
+        m.firstChild.style.width = Math.min(100, p * 100) + '%';
+        if (Math.random() < 0.35) {
+          const b = document.createElement('div');
+          b.className = 'el sp';
+          b.textContent = '🫧';
+          b.style.cssText = `left:${96 + Math.random() * 128}px;top:270px;font-size:18px`;
+          g.appendChild(b);
+          setTimeout(() => b.remove(), 800);
+        }
+        if (p >= 1) { bd.classList.remove('wob'); sfx('ok'); return next(); }
+        requestAnimationFrame(lp);
+      })(last);
+    } else {
+      bd.style.left = '160px'; bd.style.top = '92px';
+      toast('Kartı mavi banyonun içine bırak');
+    }
+  };
+  g.append(tank, m, bd);
+}
+
+function mFirm(s, g) {
+  g.firstChild.style.opacity = '0.2';
+  const ph = job.q.ph;
+  const vs = [ph];
+  while (vs.length < 3) {
+    const pick = PH[Math.random() * PH.length | 0];
+    if (!vs.includes(pick)) vs.push(pick);
+  }
+  vs.sort(() => Math.random() - 0.5);
+  const l = document.createElement('div');
+  l.className = 'el lap';
+  l.style.cssText = 'left:160px;top:170px;pointer-events:auto';
+  l.innerHTML = `<div style="margin-bottom:8px;color:var(--mut)">Cihaz modeli: <b style="color:var(--acc)">${ph}</b></div>` +
+    vs.map(n => `<button class="btn g fw" data-n="${n}" style="display:block;width:100%;margin-bottom:6px">${n} Firmware v${2 + (Math.random() * 6 | 0)}.${Math.random() * 9 | 0}</button>`).join('');
+  l.onclick = e => {
+    const b = e.target.closest('.fw');
+    if (!b) return;
+    if (!$('stg').classList.contains('on')) return toast('Önce bilgisayarı seç!');
+    if (b.dataset.n !== ph) {
+      mis += 0.5; sfx('bad'); updateJobStats();
+      b.classList.add('sh');
+      return toast('Yanlış model seçildi!');
+    }
+    let p = 0;
+    const L = [
+      '[OK] boot.img imzası doğrulandı',
+      '[..] recovery bölümü siliniyor',
+      '[>>] system.img cihaza yazılıyor',
+      '[OK] checksum ve önbellek temizlendi'
+    ];
+    l.innerHTML = `<div class="term-log" id="flog" style="min-height:66px">&gt; flash ${ph.toLowerCase().replace(/\s+/g,'_')}.bin</div><div id="fl" style="color:var(--acc)">Başlatılıyor…</div><div class="bar" style="margin-top:8px;height:10px"><i id="fb"></i></div>`;
+    let lastStage = -1;
+    const iv = setInterval(() => {
+      if (!job || !$('fb')) { clearInterval(iv); return; }
+      p += 6 * Math.min(1.5, spd);
+      const stIdx = Math.min(3, p / 25 | 0);
+      if (stIdx !== lastStage) {
+        lastStage = stIdx;
+        const fl = $('flog');
+        if (fl) fl.innerHTML += `<div>${L[stIdx]}</div>`;
+      }
+      $('fb').style.width = Math.min(100, p) + '%';
+      $('fl').textContent = 'İlerleme: %' + Math.min(100, p | 0);
+      sfx('tick', 1);
+      if (p >= 100) { clearInterval(iv); sfx('ok'); next(); }
+    }, 95);
+  };
+  g.appendChild(l);
+}
+
+/* ====== DIAGNOSTICS & CODE ====== */
+function mDiag(s, g) {
+  const P = [[124,62],[196,62],[124,138],[196,138],[124,214],[196,214]];
+  const f = Math.random() * 6 | 0;
+  let taps = 0;
+  P.forEach(([x, y], i) => {
+    const c = document.createElement('div');
+    c.className = 'it chip';
+    c.style.left = x + 'px'; c.style.top = y + 'px';
+    c.textContent = 'U' + (i + 1);
+    c.onpointerdown = () => {
+      if (c.dataset.done) return;
+      taps++;
+      if (i === f) {
+        c.style.background = '#22c55e';
+        c.style.borderColor = '#bbf7d0';
+        sfx('ok');
+        mis += Math.max(0, taps - 3) * 0.4;
+        updateJobStats();
+        next();
+      } else {
+        sfx('bad');
+        const d = Math.hypot(P[f][0] - x, P[f][1] - y);
+        c.style.background = d < 90 ? '#e67e22' : d < 145 ? '#ca8a04' : '#0284c7';
+        c.dataset.done = '1';
+        toast(d < 90 ? 'Sıcak! Çok yakın' : d < 145 ? 'Ilık' : 'Soğuk');
+      }
+    };
+    g.appendChild(c);
+  });
+}
+
+function mCode(s, g) {
+  g.firstChild.style.opacity = '0.16';
+  const code = String(100000 + Math.floor(Math.random() * 899999));
+  const imeiTail = String(1000 + Math.floor(Math.random() * 8999));
+  let entered = '';
+
+  const box = document.createElement('div');
+  box.className = 'it term-box';
+  box.style.cssText = 'left:160px;top:172px;display:block;pointer-events:auto';
+  box.innerHTML = `
+    <div class="term-hdr"><span>RECOVERY TERM · ${esc(job.q.ph)}</span><span>IMEI ..${imeiTail}</span></div>
+    <div class="term-log">
+      <div>&gt; adb devices</div>
+      <div>[OK] ${esc(job.q.ph)} recovery</div>
+      <div>&gt; unlock --gen-token</div>
+      <div class="term-code" id="recCode">${code}</div>
+    </div>
+    <div class="pin-disp" id="pinDisp">------</div>
+    <div class="keypad" id="recPad">
+      ${['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k =>
+        `<button type="button" class="kp-btn ${k==='OK'?'ok':k==='⌫'?'clr':''}" data-k="${k}">${k}</button>`
+      ).join('')}
+    </div>`;
+
+  const disp = box.querySelector('#pinDisp');
+  const updateDisp = () => {
+    disp.textContent = entered.padEnd(6, '-');
+    disp.style.borderColor = entered.length === 6 ? 'var(--acc)' : '#3c7a69';
+  };
+
+  box.querySelector('#recPad').onclick = e => {
+    const b = e.target.closest('.kp-btn');
+    if (!b) return;
+    if (!$('stg').classList.contains('on')) return toast('Önce bilgisayarı seç!');
+    const k = b.dataset.k;
+    if (k === '⌫') {
+      entered = entered.slice(0, -1);
+      sfx('tick', 0);
+      updateDisp();
+      return;
+    }
+    if (k === 'OK') {
+      if (entered === code) {
+        disp.style.borderColor = 'var(--ok)';
+        disp.style.color = 'var(--ok)';
+        sfx('ok');
+        toast('Kurtarma kilidi açıldı!');
+        next();
+      } else {
+        mis += 0.4;
+        sfx('bad');
+        updateJobStats();
+        entered = '';
+        updateDisp();
+        box.classList.add('sh');
+        setTimeout(() => box.classList.remove('sh'), 320);
+        toast('Kod hatalı! Üstteki kodu gir');
+      }
+      return;
+    }
+    if (entered.length < 6) {
+      entered += k;
+      sfx('tick', parseInt(k, 10) % 5);
+      updateDisp();
+    }
+  };
+  g.appendChild(box);
+}
+
+/* Cancel & Finish */
+$('jx').onclick = () => {
+  job = null;
+  stepTok++;
+  $('monStatus').textContent = 'HAZIR';
+  $('job').classList.remove('show');
+};
+
+function finish() {
+  const sc = Math.max(0.35, 1 - mis * 0.11) * (job.pq ? job.pq[2] : 1);
+  const q = job.q;
+  q.cm = job.pq ? job.pq[1] : 1;
+  q.pi = job.pi;
+  const isInv = job.isInv;
+  stepTok++;
+  // Satisfying power-on test animation on the repaired phone
+  const g = $('stg');
+  const ch = g.querySelector('.ph-chassis');
+  if (ch) {
+    ch.classList.remove('pcb');
+    ch.style.transform = 'none';
+    ch.innerHTML += `<div class="boot-overlay"><div class="boot-ring">✓</div><div style="font-size:11px;font-weight:800;color:var(--ok);letter-spacing:.08em">TEST BAŞARILI</div><div style="font-size:9px;color:var(--mut);margin-top:3px;font-family:monospace">${esc(q.ph)} OK</div></div>`;
+  }
+  sfx('cash');
+  spark();
+  setTimeout(() => {
+    job = null;
+    $('monStatus').textContent = 'HAZIR';
+    $('job').classList.remove('show');
+    if (isInv) {
+      const invItem = S.inv.find(x => x.id === q.id);
+      if (invItem) {
+        invItem.fixed = true;
+        invItem.sellVal = Math.round(invItem.sellEst * (0.75 + 0.35 * sc));
+        S.m -= q.r.co * q.cm;
+        S.done++;
+        gain(10 + q.r.lv * 5);
+        showResultModal(q.ph + ' Hazır!', [
+          ['Durum', '2. El envanterinde satışa hazır'],
+          ['Parça gideri', '-' + fmt(q.r.co * q.cm)],
+          ['Kalite', '%' + Math.min(100, Math.round(sc * 100))],
+          ['Tahmini satış', fmt(invItem.sellVal)]
+        ]);
+        head(); r2el(); save();
+      }
+      return;
+    }
+    complete(q, sc, true);
+  }, 850);
+  return;
+
+}
+
+function complete(q, sc, showModal) {
+  let wf = 1, wm = '';
+  if (q.wn >= 0 && q.pi !== undefined) {
+    const d = q.pi - q.wn;
+    wf = d === 0 ? 1.2 : d > 0 ? 1 - 0.1 * d : 1 + 0.25 * d;
+    wm = d === 0 ? 'İstediği parça (+%20)' : d > 0 ? 'Gereksiz pahalı parça' : 'İstediğinden düşük kalite';
+    if (d === 0) S.rep = Math.min(100, S.rep + 2);
+    if (d < 0) S.rep = Math.max(0, S.rep + 2 * d);
+  }
+  if (sc >= 0.75) streak++;
+  else streak = 0;
+  const stBonus = streak >= 2 ? Math.min(0.5, (streak - 1) * 0.15) : 0;
+  const gross = q.r.pr * q.mul * wf * (0.5 + 0.7 * sc) * sm() * (1 + stBonus);
+  const partCost = q.r.co * (q.cm || 1);
+  const net = gross - partCost;
+
+  Q = Q.filter(x => x.id !== q.id);
+  S.m += net;
+  S.done++;
+  S.rep = Math.max(0, Math.min(100, S.rep + (sc > 0.75 ? 2 : sc < 0.5 ? -3 : 0)));
+  const xpG = 10 + q.r.lv * 6;
+  gain(xpG);
+
+  dqp('done', 1);
+  dqp('earn', Math.max(0, net));
+  if (sc > 0.85) dqp('perf', 1);
+  if (q.pi === 2) dqp('orig', 1);
+  dqp('r:' + q.r.id, 1);
+
+  pop(net);
+  sfx(net >= 0 ? 'cash' : 'bad');
+  if (showModal) {
+    showResultModal(sc >= 0.88 ? 'Mükemmel İş! ⭐' : sc < 0.5 ? 'Tamamlandı' : 'Başarılı Onarım!', [
+      ['Müşteri', q.nm + ' (' + q.ph + ')'],
+      ['Tamir Kalitesi', '%' + Math.min(100, Math.round(sc * 100))],
+      ['İşçilik & Prim', '+' + fmt(gross)],
+      ['Parça Gideri', '-' + fmt(partCost)],
+      ...(wm ? [['Parça Tercihi', wm]] : []),
+      ...(streak >= 2 ? [['Seri Bonusu', 'x' + streak + ' (+%' + Math.round(stBonus * 100) + ')']] : []),
+      ['Kazanılan XP', '+' + xpG + ' XP'],
+      ['Net Kazanç', (net >= 0 ? '+' : '') + fmt(net)]
+    ]);
+  }
+  head(); rq(); if (activeTab === 't3') rs(); if (activeTab === 't4') rsh(); save();
+}
+
+function showResultModal(title, rows) {
+  $('resBox').innerHTML = `<h2>${title}</h2>
+    ${rows.map(([k,v], i) => `<div class="kv"><span style="color:var(--mut)">${esc(k)}</span><b style="${i === rows.length - 1 ? 'color:var(--ok);font-size:15px' : ''}">${esc(v)}</b></div>`).join('')}
+    <button class="btn ok" style="width:100%;margin-top:14px" id="resOk">Devam Et</button>`;
+  $('resModal').classList.add('show');
+  $('resOk').onclick = () => $('resModal').classList.remove('show');
+}
+
+/* Main Loop & Animated Oscilloscope */
+setInterval(() => {
+  const dt = 0.25;
+  S.m += inc() * dt;
+  tk++;
+  if (tk % 8 === 0) head();
+  if (tk % 40 === 0) save();
+
+  if (shopOpen && S.listings.length) {
+    tBid += dt;
+    if (tBid >= 8) {
+      tBid = 0;
+      const ad = S.listings[Math.floor(Math.random() * S.listings.length)];
+      if (ad) spawnBidForListing(ad);
+    }
+  }
+  if (!job && shopOpen) {
+    for (const q of Q) {
+      q.pat -= dt;
+      const e = $('pb' + q.id);
+      if (e) {
+        const pct = Math.max(0, q.pat / q.max * 100);
+        e.style.width = pct + '%';
+        e.style.background = pct < 30 ? 'var(--bad)' : pct < 60 ? 'var(--warn)' : 'var(--ok)';
+      }
+    }
+    const gone = Q.filter(q => q.pat <= 0);
+    if (gone.length) {
+      Q = Q.filter(q => !gone.includes(q));
+      S.rep = Math.max(0, S.rep - 4 * gone.length);
+      toast(gone[0].nm + ' beklemekten sıkılıp gitti');
+      head(); rq();
+    }
+    tArr += dt;
+    const arrGap = (1 - bn('arr')) * Math.max(4.5, 9 - S.shop * 1.1 - S.rep / 55);
+    if (tArr >= arrGap && Q.length < 3 + S.shop) {
+      tArr = 0; mkCust();
+    }
+    if (S.as > 0) {
+      tAs += dt;
+      if (tAs >= Math.max(5, 14 - S.as * 1.8)) {
+        tAs = 0;
+        const q = Q.find(x => S.tl[x.r.tool] > 0);
+        if (q) complete(q, 0.6 + 0.06 * S.as, false);
+      }
+    }
+  }
+}, 250);
+
+// Live waveform animation on wall monitor
+function animWave() {
+  wavePhase += 0.06;
+  const wp = $('wavePath');
+  if (wp) {
+    let d = '';
+    for (let x = 0; x <= 320; x += 10) {
+      const y = 52 + Math.sin(x * 0.055 + wavePhase) * 16 + Math.sin(x * 0.12 - wavePhase * 1.4) * 5;
+      d += (x === 0 ? 'M' : 'L') + x + ' ' + y.toFixed(1) + ' ';
+    }
+    wp.setAttribute('d', d);
+  }
+  lastAnim = requestAnimationFrame(animWave);
+}
+
+function syncStartScreen() {
+  $('ssTitle').textContent = S.nm || 'Çip Tamirhanesi';
+  $('ssMoney').textContent = fmt(S.m);
+  $('ssLvl').textContent = 'Sv ' + S.lv;
+  $('ssDone').textContent = S.done;
+}
+$('openShopBtn').onclick = () => {
+  if (shopOpen) return;
+  shopOpen = true;
+  if (S.mu && ac()) mus();
+  sfx('snap');
+  $('startScreen').classList.add('hide');
+  $('monStatus').textContent = 'AÇIK';
+  toast('Kepenk açıldı! İlk müşteriler geliyor…');
+  if (!Q.length) {
+    mkCust();
+    setTimeout(() => { if (shopOpen) mkCust(); }, 700);
+    setTimeout(() => { if (shopOpen) mkCust(); }, 1800);
+  }
+};
+/* ====== ADMOB BANNER INTEGRATION (Capacitor iOS) ====== */
+// Yayınlarken buradaki test ID'yi kendi AdMob Banner Birim ID'nle değiştir
+const ADMOB_IOS_BANNER_ID = 'ca-app-pub-4120771761437285/9733728515';
+const ADMOB_TESTING = true;
+
+async function initAdMobBanner() {
+  try {
+    const cap = window.Capacitor;
+    const AdMob = cap && cap.Plugins && cap.Plugins.AdMob;
+    if (!AdMob) return; // Web / tarayıcı önizlemesinde sessizce atla
+    await AdMob.initialize({
+      initializeForTesting: ADMOB_TESTING
+    });
+    if (typeof AdMob.requestTrackingAuthorization === 'function') {
+      try { await AdMob.requestTrackingAuthorization(); } catch (e) {}
+    }
+    await AdMob.showBanner({
+      adId: ADMOB_IOS_BANNER_ID,
+      adSize: 'ADAPTIVE_BANNER',
+      position: 'BOTTOM_CENTER',
+      margin: 0,
+      isTesting: ADMOB_TESTING
+    });
+    const bar = $('adBar');
+    if (bar) bar.classList.add('native-live');
+  } catch (e) {
+    console.warn('AdMob başlatılamadı:', e);
+  }
+}
+
+window.onload = () => {
+  head();
+  dqi();
+  genMarket();
+  syncStartScreen();
+  rq();
+  if (lastAnim) cancelAnimationFrame(lastAnim);
+  animWave();
+  initAdMobBanner();
+};
+</script>
+</body>
+</html>
