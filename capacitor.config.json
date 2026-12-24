@@ -7,5 +7,14 @@
     "contentInset": "always",
     "scrollEnabled": false,
     "backgroundColor": "#0d1916"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": [
+        "apple.com",
+        "google.com"
+      ]
+    }
   }
 }
